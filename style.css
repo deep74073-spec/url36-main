@@ -405,3 +405,33 @@ h2 {
 .affiliate-cta a:hover {
   opacity: .88;
 }
+
+/* URL36 category links */
+.category-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.category-link:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+.category-link h3 {
+  color: #244633;
+}
+
+/* URL36 category links */
+.category-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.category-link:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+}
+.category-link h3 {
+  color: #244633;
+}
