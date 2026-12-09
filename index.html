@@ -3,100 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>URL36 – Explore 10 Shopping Categories</title>
-  <meta name="description" content="Explore beauty, fashion, home, kitchen, sports, books, toys, health, auto and electronics shopping guides at URL36.">
+  <title>URL36 | Shopping Guides & Product Picks</title>
+  <meta name="description" content="Explore useful products across beauty, fashion, home, kitchen, sports, books, toys, health, auto and electronics. Compare buying features and shop on Amazon.">
   <link rel="canonical" href="https://url36.com/">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#f7f7f2">
+  <meta name="theme-color" content="#131921">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9100998938332588" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/store.css">
 </head>
 <body>
-<header class="site-header">
-  <div class="container nav">
-    <a class="logo" href="/">URL36<span>.</span></a>
-    <nav>
-      <a href="/">Home</a>
-      <a href="#categories">Categories</a>
-      <a href="/about.html">About</a>
-      <a href="/contact.html">Contact</a>
-    </nav>
+<header class="market-header">
+  <div class="market-top container">
+    <a class="market-logo" href="/">URL36<span>.</span></a>
+    <form class="market-search" id="market-search" role="search">
+      <input id="market-search-input" type="search" placeholder="Search products and buying guides..." aria-label="Search products">
+      <button type="submit">Search</button>
+    </form>
+    <a class="market-header-link" href="/about.html">About</a>
+    <a class="market-header-link" href="#categories">Shop Categories</a>
   </div>
+  <nav class="market-subnav" aria-label="Shopping categories">
+    <a href="https://beauty.url36.com/">Beauty</a>
+    <a href="https://fashion.url36.com/">Fashion</a>
+    <a href="https://home.url36.com/">Home</a>
+    <a href="https://kitchen.url36.com/">Kitchen</a>
+    <a href="https://sports.url36.com/">Sports</a>
+    <a href="https://books.url36.com/">Books</a>
+    <a href="https://toys.url36.com/">Toys</a>
+    <a href="https://health.url36.com/">Health</a>
+    <a href="https://auto.url36.com/">Auto</a>
+    <a href="https://electronics.url36.com/">Electronics</a>
+  </nav>
 </header>
 
 <main>
-  <section class="hero">
+  <section class="hero market-hero">
     <div class="container hero-content">
-      <p class="eyebrow">EXPLORE. COMPARE. CHOOSE.</p>
-      <h1>Find the Right Products for Everyday Life</h1>
-      <p class="hero-text">
-        Explore useful product information, shopping categories and
-        practical buying guides across everyday needs.
-      </p>
-      <a class="primary-btn" href="#categories">Explore Categories</a>
+      <p class="eyebrow">WELCOME TO URL36 SHOPPING</p>
+      <h1>Find products for everyday life</h1>
+      <p class="hero-text">Explore product guides, compare important features and discover shopping options across 10 categories.</p>
+      <a class="primary-btn" href="#featured">Explore Products</a>
     </div>
+  </section>
+
+  <section class="market-section container" id="featured">
+    <div class="market-section-heading">
+      <div>
+        <p class="eyebrow">EXPLORE OUR PICKS</p>
+        <h2>Popular Product Guides</h2>
+        <p>Useful product types and things to check before buying.</p>
+      </div>
+      <span id="market-product-count"></span>
+    </div>
+    <div class="market-product-grid" id="market-product-grid"></div>
+    <p class="market-empty" id="market-empty" hidden>No matching guides found. Try another search.</p>
+    <p class="market-disclosure">As an Amazon Associate I earn from qualifying purchases. Product links may earn URL36 a commission at no additional cost to you.</p>
   </section>
 
   <section class="section container" id="categories">
     <div class="section-heading">
-      <p class="eyebrow">EXPLORE URL36</p>
-      <h2>Explore Our 10 Categories</h2>
-      <p>Choose a category to explore its dedicated website.</p>
+      <p class="eyebrow">SHOP BY CATEGORY</p>
+      <h2>Explore 10 Shopping Categories</h2>
+      <p>Choose a category to visit its dedicated URL36 shopping website.</p>
     </div>
-
     <div class="category-grid">
-      <a class="category-card category-link" href="https://beauty.url36.com/">
-        <span class="category-number">01</span><h3>Beauty</h3>
-        <p>Beauty, skincare and personal care products.</p>
-      </a>
-      <a class="category-card category-link" href="https://fashion.url36.com/">
-        <span class="category-number">02</span><h3>Fashion</h3>
-        <p>Clothing, footwear, accessories and style.</p>
-      </a>
-      <a class="category-card category-link" href="https://home.url36.com/">
-        <span class="category-number">03</span><h3>Home</h3>
-        <p>Furniture, decor, cleaning and home essentials.</p>
-      </a>
-      <a class="category-card category-link" href="https://kitchen.url36.com/">
-        <span class="category-number">04</span><h3>Kitchen</h3>
-        <p>Kitchen appliances, tools and useful gadgets.</p>
-      </a>
-      <a class="category-card category-link" href="https://sports.url36.com/">
-        <span class="category-number">05</span><h3>Sports</h3>
-        <p>Sports equipment, fitness and outdoor products.</p>
-      </a>
-      <a class="category-card category-link" href="https://books.url36.com/">
-        <span class="category-number">06</span><h3>Books</h3>
-        <p>Books, study material and learning resources.</p>
-      </a>
-      <a class="category-card category-link" href="https://toys.url36.com/">
-        <span class="category-number">07</span><h3>Toys</h3>
-        <p>Toys, games and creative play products.</p>
-      </a>
-      <a class="category-card category-link" href="https://health.url36.com/">
-        <span class="category-number">08</span><h3>Health</h3>
-        <p>Wellness, personal care and health essentials.</p>
-      </a>
-      <a class="category-card category-link" href="https://auto.url36.com/">
-        <span class="category-number">09</span><h3>Auto</h3>
-        <p>Car and bike accessories and useful products.</p>
-      </a>
-      <a class="category-card category-link" href="https://electronics.url36.com/">
-        <span class="category-number">10</span><h3>Electronics</h3>
-        <p>Gadgets, accessories and electronic devices.</p>
-      </a>
+      <a class="category-card category-link" href="https://beauty.url36.com/"><span class="category-number">01</span><h3>Beauty</h3><p>Skincare, beauty and personal care.</p></a>
+      <a class="category-card category-link" href="https://fashion.url36.com/"><span class="category-number">02</span><h3>Fashion</h3><p>Clothing, footwear and accessories.</p></a>
+      <a class="category-card category-link" href="https://home.url36.com/"><span class="category-number">03</span><h3>Home</h3><p>Furniture, decor and home essentials.</p></a>
+      <a class="category-card category-link" href="https://kitchen.url36.com/"><span class="category-number">04</span><h3>Kitchen</h3><p>Appliances, cookware and storage.</p></a>
+      <a class="category-card category-link" href="https://sports.url36.com/"><span class="category-number">05</span><h3>Sports</h3><p>Fitness, sports and outdoor products.</p></a>
+      <a class="category-card category-link" href="https://books.url36.com/"><span class="category-number">06</span><h3>Books</h3><p>Books, study and learning resources.</p></a>
+      <a class="category-card category-link" href="https://toys.url36.com/"><span class="category-number">07</span><h3>Toys</h3><p>Toys, games and creative play.</p></a>
+      <a class="category-card category-link" href="https://health.url36.com/"><span class="category-number">08</span><h3>Health</h3><p>Wellness and personal care essentials.</p></a>
+      <a class="category-card category-link" href="https://auto.url36.com/"><span class="category-number">09</span><h3>Auto</h3><p>Car and bike accessories.</p></a>
+      <a class="category-card category-link" href="https://electronics.url36.com/"><span class="category-number">10</span><h3>Electronics</h3><p>Gadgets and electronic devices.</p></a>
     </div>
   </section>
 
-  <section class="about-section" id="about">
+  <section class="about-section">
     <div class="container about-content">
       <p class="eyebrow">ABOUT URL36</p>
-      <h2>Smarter Shopping Starts with Better Information</h2>
-      <p>
-        URL36 brings together dedicated category websites to help visitors
-        explore products and make informed shopping decisions. Our category
-        websites will be developed with useful information and buying guides.
-      </p>
+      <h2>Make informed shopping decisions</h2>
+      <p>URL36 publishes product information and buying guides to help visitors understand useful features and compare shopping options. When you choose Buy Now, you will be redirected to Amazon India or the relevant retailer. Orders and payments are handled by that retailer.</p>
     </div>
   </section>
 </main>
@@ -104,6 +93,7 @@
 <footer class="site-footer">
   <div class="container footer-content">
     <a class="logo footer-logo" href="/">URL36<span>.</span></a>
+    <p class="market-footer-disclosure">As an Amazon Associate I earn from qualifying purchases.</p>
     <div class="footer-links">
       <a href="/about.html">About</a>
       <a href="/contact.html">Contact</a>
@@ -111,8 +101,11 @@
       <a href="/disclaimer.html">Disclaimer</a>
       <a href="/terms.html">Terms</a>
     </div>
+    <p>Prices and availability are determined by the retailer and may change.</p>
     <p>© 2026 URL36. All rights reserved.</p>
   </div>
 </footer>
+<script src="/products.js"></script>
+<script src="/store.js"></script>
 </body>
 </html>
