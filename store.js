@@ -51,12 +51,56 @@
     renderProducts(filtered);
   }
 
-  if (searchInput) searchInput.addEventListener("input", filterProducts);
+  const categoryCards = Array.from(document.querySelectorAll(".category-link"));
+  const categoryViewer = document.getElementById("category-viewer");
+  const categoryFrame = document.getElementById("category-frame");
+  const categoryTitle = document.getElementById("category-viewer-title");
+  const categoryClose = document.getElementById("category-close");
+
+  function filterCategories() {
+    const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+    categoryCards.forEach(function (card) {
+      card.hidden = !card.textContent.toLowerCase().includes(query);
+    });
+  }
+
+  function openCategory(url, name) {
+    if (!categoryViewer || !categoryFrame) return;
+    categoryTitle.textContent = name + " Shopping";
+    categoryFrame.title = "URL36 " + name + " shopping page";
+    categoryViewer.hidden = false;
+    if (categoryFrame.src !== url) categoryFrame.src = url;
+    categoryViewer.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  categoryCards.forEach(function (card) {
+    card.addEventListener("click", function (event) {
+      event.preventDefault();
+      openCategory(card.dataset.categoryUrl, card.dataset.categoryName);
+    });
+  });
+
+  document.querySelectorAll(".market-subnav a[data-category-url]").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      openCategory(link.dataset.categoryUrl, link.dataset.categoryName);
+    });
+  });
+
+  if (categoryClose) {
+    categoryClose.addEventListener("click", function () {
+      categoryViewer.hidden = true;
+      categoryFrame.src = "about:blank";
+      document.getElementById("categories").scrollIntoView({behavior:"smooth"});
+    });
+  }
+
+  if (searchInput) searchInput.addEventListener("input", filterCategories);
   if (searchForm) {
     searchForm.addEventListener("submit", function (event) {
       event.preventDefault();
-      filterProducts();
-      if (grid) document.getElementById("featured").scrollIntoView({behavior:"smooth"});
+      filterCategories();
+      document.getElementById("categories").scrollIntoView({behavior:"smooth"});
     });
   }
   renderProducts(products);

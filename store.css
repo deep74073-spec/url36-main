@@ -55,3 +55,24 @@ body{background:var(--market-bg);color:var(--market-text)}
 @media(max-width:900px){.market-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.market-top{gap:13px}.market-header-link{font-size:12px}}
 @media(max-width:680px){.market-top{padding-top:12px;padding-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:10px}.market-logo{font-size:25px}.market-search{grid-column:1/-1;grid-row:2;height:40px}.market-header-link{grid-row:1}.market-subnav a{padding:11px 12px}.market-hero{padding:52px 0}.market-section{padding-top:30px;padding-bottom:30px}.market-section-heading h2{font-size:25px}.market-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.market-product-art{height:115px;font-size:53px}.market-product-info{padding:11px}.market-product-info h3{font-size:15px}.market-product-info p{font-size:12px}.market-card-actions{padding:0 11px 12px}.market-details-btn{font-size:12px;padding:9px 12px}.product-detail-card{grid-template-columns:1fr;padding:17px;gap:20px}.product-detail-art{min-height:210px;font-size:90px}}
 @media(max-width:380px){.market-product-grid{grid-template-columns:1fr}.market-product-art{height:140px}}
+
+
+/* URL36 embedded category shopping */
+.category-card{display:flex;flex-direction:column;align-items:flex-start;background:#fff;padding:22px;text-decoration:none;color:inherit;min-height:170px}
+.category-card p{margin-bottom:14px;color:#59636e;line-height:1.5}
+.category-open-label{margin-top:auto;color:#1769aa;font-size:13px;font-weight:800}
+.category-card[hidden]{display:none!important}
+.category-viewer{margin-top:30px;background:#fff;border-radius:8px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);scroll-margin-top:12px}
+.category-viewer[hidden]{display:none!important}
+.category-viewer-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 14px}
+.category-viewer-heading h2{margin:0;color:#182638}
+.category-viewer-heading button{border:0;border-radius:5px;background:#232f3e;color:#fff;padding:11px 15px;font-weight:700;cursor:pointer}
+.category-viewer iframe{display:block;width:100%;height:1700px;border:0;background:#fff;border-radius:5px}
+@media(max-width:680px){
+  .category-card{padding:16px;min-height:160px}
+  .category-viewer{padding:8px;margin-top:20px}
+  .category-viewer-heading{align-items:flex-start}
+  .category-viewer-heading h2{font-size:21px}
+  .category-viewer-heading button{font-size:12px;padding:9px}
+  .category-viewer iframe{height:1900px}
+}
