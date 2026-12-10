@@ -69,6 +69,7 @@
     categoryTitle.textContent = name + " Shopping";
     categoryFrame.title = "URL36 " + name + " shopping page";
     categoryViewer.hidden = false;
+    document.body.classList.add("category-active");
     if (categoryFrame.src !== url) categoryFrame.src = url;
     categoryViewer.scrollIntoView({behavior:"smooth", block:"start"});
   }
@@ -90,6 +91,7 @@
   if (categoryClose) {
     categoryClose.addEventListener("click", function () {
       categoryViewer.hidden = true;
+      document.body.classList.remove("category-active");
       categoryFrame.src = "about:blank";
       document.getElementById("categories").scrollIntoView({behavior:"smooth"});
     });

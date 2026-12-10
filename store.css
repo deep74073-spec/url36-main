@@ -76,3 +76,80 @@ body{background:var(--market-bg);color:var(--market-text)}
   .category-viewer-heading button{font-size:12px;padding:9px}
   .category-viewer iframe{height:1900px}
 }
+
+
+/* Full-screen URL36 category browsing mode */
+body.category-active .market-header,
+body.category-active .market-hero,
+body.category-active #category-grid,
+body.category-active #categories > .section-heading,
+body.category-active .about-section,
+body.category-active .site-footer {
+  display: none !important;
+}
+
+body.category-active #categories {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body.category-active .category-viewer {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #fff;
+}
+
+body.category-active .category-viewer-heading {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+  padding: 12px 18px;
+  border-bottom: 1px solid #ddd;
+}
+
+body.category-active .category-viewer iframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 62px);
+  min-height: 600px;
+  border: 0;
+  border-radius: 0;
+}
+
+@media(max-width:680px) {
+  body.category-active .category-viewer-heading {
+    padding: 10px;
+  }
+  body.category-active .category-viewer iframe {
+    height: calc(100vh - 58px);
+    min-height: 500px;
+  }
+}
+
+
+/* URL36 category card photos */
+.category-card-image {
+  display: block;
+  width: 100%;
+  height: 155px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+  margin: 0 0 15px;
+}
+
+.category-card {
+  overflow: hidden;
+  min-height: 280px;
+}
+
+@media(max-width:680px) {
+  .category-card-image {
+    height: 135px;
+  }
+}
