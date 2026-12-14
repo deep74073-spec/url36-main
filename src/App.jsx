@@ -349,7 +349,7 @@ function App() {
                   key={tool}
                   onClick={() => {
                     if (tool === 'Calculate an EMI') {
-                      setActiveTool(tool)
+                      window.location.href = '/tools/emi-calculator/'
                     } else {
                       setQuery(tool)
                       setSelectedCategory(null)
