@@ -612,157 +612,315 @@ function downloadToolFile(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+
+function parsePdfPages(value, total) {
+  if (!value.trim()) return Array.from({ length: total }, (_, i) => i)
+  const pages = new Set()
+  for (const part of value.split(',')) {
+    const bits = part.trim().split('-').map(Number)
+    if (bits.length === 1 && bits[0] >= 1 && bits[0] <= total) pages.add(bits[0] - 1)
+    else if (bits.length === 2 && bits[0] >= 1 && bits[1] >= bits[0] && bits[1] <= total) {
+      for (let n = bits[0]; n <= bits[1]; n++) pages.add(n - 1)
+    } else throw new Error('Page range गलत है। उदाहरण: 1-3,5,7-9')
+  }
+  return [...pages].sort((a, b) => a - b)
+}
+
+function AdvancedFileStatus({ message }) {
+  return message ? <p className="pct-result" role="status">{message}</p> : null
+}
+
 function PDFToWordTool() {
-  const [file,setFile] = useState(null)
-  const [busy,setBusy] = useState(false)
-  const [message,setMessage] = useState('')
+  const [file, setFile] = useState(null)
+  const [range, setRange] = useState('')
+  const [format, setFormat] = useState('docx')
+  const [headings, setHeadings] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
   const convert = async () => {
-    if (!file) return setMessage('पहले PDF फाइल चुनें।')
+    if (!file) return setMessage('पहले PDF चुनें।')
     setBusy(true)
-    setMessage('PDF का text पढ़ा जा रहा है...')
+    setMessage('PDF के pages पढ़े जा रहे हैं...')
     try {
       const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
-      const data = new Uint8Array(await file.arrayBuffer())
-      const pdf = await pdfjs.getDocument({data, disableWorker:true}).promise
-      const paragraphs = []
-      for (let i=1; i<=pdf.numPages; i++) {
-        const page = await pdf.getPage(i)
+      const pdf = await pdfjs.getDocument({
+        data: new Uint8Array(await file.arrayBuffer()),
+        disableWorker: true
+      }).promise
+      const selected = parsePdfPages(range, pdf.numPages)
+      const pages = []
+
+      for (const index of selected) {
+        const page = await pdf.getPage(index + 1)
         const content = await page.getTextContent()
-        const text = content.items.map(item => item.str || '').join(' ')
-        paragraphs.push({text: `Page ${i}\n${text}`})
+        const lines = new Map()
+        for (const item of content.items) {
+          if (!item.str?.trim()) continue
+          const y = Math.round(item.transform?.[5] || 0)
+          if (!lines.has(y)) lines.set(y, [])
+          lines.get(y).push({ x: item.transform?.[4] || 0, text: item.str })
+        }
+        const text = [...lines.entries()]
+          .sort((a, b) => b[0] - a[0])
+          .map(([, items]) => items.sort((a, b) => a.x - b.x).map(x => x.text).join(' '))
+          .join('\n')
+        pages.push({ number: index + 1, text })
       }
-      const {Document,Paragraph,Packer} = await import('docx')
-      const doc = new Document({
-        sections: [{
-          children: paragraphs.flatMap((item,index) => [
-            new Paragraph({text:item.text}),
-            ...(index < paragraphs.length-1 ? [new Paragraph({text:''})] : [])
-          ])
-        }]
-      })
-      const blob = await Packer.toBlob(doc)
-      downloadToolFile(blob, file.name.replace(/\.pdf$/i,'') + '.docx')
-      setMessage('Word फाइल तैयार है। ध्यान दें: यह text conversion है; PDF का original layout, tables और images पूरी तरह सुरक्षित नहीं रहेंगे।')
-    } catch(e) {
-      setMessage('Conversion नहीं हो पाया: ' + (e?.message || 'PDF पढ़ने में समस्या।'))
+
+      if (format === 'txt') {
+        const output = pages.map(p => headings ? `PAGE ${p.number}\n\n${p.text}` : p.text).join('\n\n')
+        downloadToolFile(new Blob([output], { type: 'text/plain;charset=utf-8' }), file.name.replace(/\.pdf$/i, '') + '.txt')
+      } else {
+        const { Document, Paragraph, HeadingLevel, Packer } = await import('docx')
+        const children = []
+        pages.forEach((p, i) => {
+          if (headings) children.push(new Paragraph({ text: `Page ${p.number}`, heading: HeadingLevel.HEADING_2 }))
+          p.text.split('\n').forEach(line => children.push(new Paragraph({ text: line })))
+          if (i < pages.length - 1) children.push(new Paragraph({ text: '' }))
+        })
+        const doc = new Document({ sections: [{ children }] })
+        downloadToolFile(await Packer.toBlob(doc), file.name.replace(/\.pdf$/i, '') + '.docx')
+      }
+      setMessage(`${selected.length} of ${pdf.numPages} pages export हुए। Scanned pages में OCR text उपलब्ध नहीं होगा।`)
+    } catch (e) {
+      setMessage('Conversion error: ' + (e?.message || 'PDF पढ़ने में समस्या।'))
     } finally {
       setBusy(false)
     }
   }
-  return <div className="pct-tool"><h2>PDF to Word Converter</h2><div className="pct-card">
-    <p>ऐसी PDF चुनें जिसमें text select या copy किया जा सकता हो।</p>
-    <input type="file" accept="application/pdf,.pdf" onChange={e=>{setFile(e.target.files?.[0] || null);setMessage('')}}/>
-    {file && <p>Selected: {file.name}</p>}
-    <button className="pct-button" disabled={busy || !file} onClick={convert}>{busy ? 'Converting...' : 'Convert to Word'}</button>
-    {message && <p className="pct-result">{message}</p>}
-    <small>Scanned/image-only PDF के लिए OCR उपलब्ध नहीं है।</small>
+
+  return <div className="pct-tool"><h2>Advanced PDF to Word Converter</h2><div className="pct-card">
+    <p>Selectable-text PDF को DOCX या TXT में बदलें। Page range चुनें।</p>
+    <label>PDF file<input type="file" accept=".pdf,application/pdf" onChange={e => { setFile(e.target.files?.[0] || null); setMessage('') }} /></label>
+    {file && <p>{file.name} · {(file.size / 1024).toFixed(1)} KB</p>}
+    <label>Page range (खाली छोड़ें = सभी pages)<input value={range} onChange={e => setRange(e.target.value)} placeholder="उदाहरण: 1-3,5,7-9" /></label>
+    <label>Output format<select value={format} onChange={e => setFormat(e.target.value)}><option value="docx">Microsoft Word (.docx)</option><option value="txt">Plain text (.txt)</option></select></label>
+    <label><input type="checkbox" checked={headings} onChange={e => setHeadings(e.target.checked)} /> Page headings शामिल करें</label>
+    <button className="pct-button" disabled={busy || !file} onClick={convert}>{busy ? 'Converting...' : 'Convert and Download'}</button>
+    <AdvancedFileStatus message={message} />
+    <small>यह text extraction है, पूर्ण layout conversion नहीं। Tables, images, columns और scanned PDF के लिए अलग OCR/layout engine चाहिए।</small>
   </div></div>
 }
 
 function MergePDFTool() {
-  const [files,setFiles] = useState([])
-  const [busy,setBusy] = useState(false)
-  const [message,setMessage] = useState('')
+  const [items, setItems] = useState([])
+  const [busy, setBusy] = useState(false)
+  const [name, setName] = useState('merged-document')
+  const [message, setMessage] = useState('')
+
+  const addFiles = files => {
+    setItems(old => [...old, ...Array.from(files).map(file => ({ file, range: '' }))])
+    setMessage('')
+  }
+  const move = (index, step) => setItems(old => {
+    const next = [...old], target = index + step
+    if (target < 0 || target >= next.length) return old
+    ;[next[index], next[target]] = [next[target], next[index]]
+    return next
+  })
   const merge = async () => {
-    if (files.length < 2) return setMessage('कम से कम 2 PDF चुनें।')
+    if (items.length < 2) return setMessage('कम से कम 2 PDF चुनें।')
     setBusy(true)
     try {
-      const merged = await PDFDocument.create()
-      for (const file of files) {
-        const source = await PDFDocument.load(await file.arrayBuffer())
-        const pages = await merged.copyPages(source, source.getPageIndices())
-        pages.forEach(page=>merged.addPage(page))
+      const output = await PDFDocument.create()
+      let count = 0
+      for (const item of items) {
+        const source = await PDFDocument.load(await item.file.arrayBuffer())
+        const selected = parsePdfPages(item.range, source.getPageCount())
+        const pages = await output.copyPages(source, selected)
+        pages.forEach(page => output.addPage(page))
+        count += pages.length
       }
-      const bytes = await merged.save()
-      downloadToolFile(new Blob([bytes],{type:'application/pdf'}),'merged-document.pdf')
-      setMessage('PDF फाइलें सफलतापूर्वक merge हो गईं।')
-    } catch(e) {
-      setMessage('Merge नहीं हो पाया: ' + (e?.message || 'PDF में समस्या।'))
+      if (!count) throw new Error('कोई pages नहीं मिले।')
+      const bytes = await output.save()
+      downloadToolFile(new Blob([bytes], { type: 'application/pdf' }), (name.trim() || 'merged-document') + '.pdf')
+      setMessage(`${items.length} PDF से ${count} pages merge हुए।`)
+    } catch (e) {
+      setMessage('Merge error: ' + (e?.message || 'PDF में समस्या।'))
     } finally {
       setBusy(false)
     }
   }
-  return <div className="pct-tool"><h2>Merge PDF Files</h2><div className="pct-card">
-    <p>PDF फाइलें चुनें। चुने गए क्रम में pages जोड़े जाएंगे।</p>
-    <input type="file" accept="application/pdf,.pdf" multiple onChange={e=>{setFiles(Array.from(e.target.files || []));setMessage('')}}/>
-    {files.map((f,i)=><p key={i}>{i+1}. {f.name}</p>)}
-    <button className="pct-button" disabled={busy || files.length<2} onClick={merge}>{busy ? 'Merging...' : 'Merge and Download'}</button>
-    {message && <p className="pct-result">{message}</p>}
-    <small>Encrypted या damaged PDFs merge नहीं हो पाएं तो पहले उन्हें ठीक या unlock करना पड़ सकता है।</small>
+
+  return <div className="pct-tool"><h2>Advanced PDF Merger</h2><div className="pct-card">
+    <p>PDF जोड़ें, क्रम बदलें और हर file से चुने हुए pages merge करें।</p>
+    <input type="file" accept=".pdf,application/pdf" multiple onChange={e => addFiles(e.target.files || [])} />
+    {items.map((item, i) => <div key={i} style={{ border: '1px solid #ddd', borderRadius: 8, padding: 10, margin: '10px 0' }}>
+      <strong>{i + 1}. {item.file.name}</strong>
+      <label>Page range<input value={item.range} placeholder="खाली = सभी | 1-3,5" onChange={e => setItems(old => old.map((x, j) => j === i ? { ...x, range: e.target.value } : x))} /></label>
+      <button type="button" className="pct-button" disabled={i === 0} onClick={() => move(i, -1)}>↑ ऊपर</button>
+      <button type="button" className="pct-button" disabled={i === items.length - 1} onClick={() => move(i, 1)}>↓ नीचे</button>
+      <button type="button" className="pct-button" onClick={() => setItems(old => old.filter((_, j) => j !== i))}>Remove</button>
+    </div>)}
+    <label>Output filename<input value={name} onChange={e => setName(e.target.value)} /></label>
+    <button className="pct-button" disabled={busy || items.length < 2} onClick={merge}>{busy ? 'Merging...' : 'Merge PDFs and Download'}</button>
+    <AdvancedFileStatus message={message} />
+    <small>Encrypted, password-protected या damaged PDFs के लिए पहले unlocking/repair आवश्यक हो सकता है।</small>
   </div></div>
 }
 
 function CompressPDFTool() {
-  const [file,setFile] = useState(null)
-  const [busy,setBusy] = useState(false)
-  const [message,setMessage] = useState('')
+  const [file, setFile] = useState(null)
+  const [mode, setMode] = useState('raster')
+  const [dpi, setDpi] = useState('120')
+  const [quality, setQuality] = useState('65')
+  const [target, setTarget] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
   const compress = async () => {
     if (!file) return setMessage('पहले PDF चुनें।')
     setBusy(true)
     try {
-      const source = await PDFDocument.load(await file.arrayBuffer())
-      const bytes = await source.save({useObjectStreams:true, addDefaultPage:false})
-      const before = file.size
-      const after = bytes.length
-      downloadToolFile(new Blob([bytes],{type:'application/pdf'}),file.name.replace(/\.pdf$/i,'')+'-optimized.pdf')
-      const change = before ? ((before-after)/before*100).toFixed(1) : '0'
-      setMessage(`Original: ${(before/1024).toFixed(1)} KB | New: ${(after/1024).toFixed(1)} KB | Size change: ${change}%`)
-    } catch(e) {
-      setMessage('PDF optimize नहीं हो पाया: ' + (e?.message || 'फाइल में समस्या।'))
+      let bytes
+      if (mode === 'structure') {
+        const source = await PDFDocument.load(await file.arrayBuffer())
+        bytes = await source.save({ useObjectStreams: true, addDefaultPage: false })
+      } else {
+        const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+        const source = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), disableWorker: true }).promise
+        const output = await PDFDocument.create()
+        for (let n = 1; n <= source.numPages; n++) {
+          const page = await source.getPage(n)
+          const scale = Number(dpi) / 72
+          const viewport = page.getViewport({ scale })
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.ceil(viewport.width)
+          canvas.height = Math.ceil(viewport.height)
+          const ctx = canvas.getContext('2d')
+          await page.render({ canvas, canvasContext: ctx, viewport }).promise
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', Number(quality) / 100))
+          if (!blob) throw new Error('Page image तैयार नहीं हुई।')
+          const jpg = await output.embedJpg(await blob.arrayBuffer())
+          const original = page.getViewport({ scale: 1 })
+          const outPage = output.addPage([original.width, original.height])
+          outPage.drawImage(jpg, { x: 0, y: 0, width: original.width, height: original.height })
+          canvas.width = 1
+          canvas.height = 1
+        }
+        bytes = await output.save({ useObjectStreams: true })
+      }
+      const before = file.size, after = bytes.length
+      const reduction = ((before - after) / before) * 100
+      const targetBytes = Number(target) > 0 ? Number(target) * 1024 : 0
+      downloadToolFile(new Blob([bytes], { type: 'application/pdf' }), file.name.replace(/\.pdf$/i, '') + '-compressed.pdf')
+      setMessage(`Original: ${(before / 1024).toFixed(1)} KB · Output: ${(after / 1024).toFixed(1)} KB · ${reduction >= 0 ? 'Reduction' : 'Size increase'}: ${Math.abs(reduction).toFixed(1)}%` + (targetBytes && after > targetBytes ? ' · चुना हुआ target size हासिल नहीं हुआ।' : ''))
+    } catch (e) {
+      setMessage('Compression error: ' + (e?.message || 'PDF process नहीं हो सकी।'))
     } finally {
       setBusy(false)
     }
   }
-  return <div className="pct-tool"><h2>Compress PDF</h2><div className="pct-card">
-    <p>PDF चुनें। यह tool PDF को दोबारा save करके file size कम करने की कोशिश करेगा।</p>
-    <input type="file" accept="application/pdf,.pdf" onChange={e=>{setFile(e.target.files?.[0] || null);setMessage('')}}/>
-    {file && <p>{file.name} — {(file.size/1024).toFixed(1)} KB</p>}
-    <button className="pct-button" disabled={busy || !file} onClick={compress}>{busy ? 'Optimizing...' : 'Optimize PDF'}</button>
-    {message && <p className="pct-result">{message}</p>}
-    <small>यह advanced image compression नहीं है। कुछ PDFs छोटी होने के बजाय बड़ी भी हो सकती हैं।</small>
+
+  return <div className="pct-tool"><h2>Advanced PDF Compressor</h2><div className="pct-card">
+    <p>PDF चुनें और optimization mode निर्धारित करें।</p>
+    <input type="file" accept=".pdf,application/pdf" onChange={e => { setFile(e.target.files?.[0] || null); setMessage('') }} />
+    {file && <p>{file.name} · {(file.size / 1024).toFixed(1)} KB</p>}
+    <label>Compression mode<select value={mode} onChange={e => setMode(e.target.value)}><option value="raster">Strong compression (pages as images)</option><option value="structure">Structure optimization (text/vector preserved)</option></select></label>
+    {mode === 'raster' && <>
+      <label>Resolution<select value={dpi} onChange={e => setDpi(e.target.value)}><option value="72">72 DPI · Smallest</option><option value="120">120 DPI · Balanced</option><option value="150">150 DPI · Better quality</option><option value="200">200 DPI · Higher quality</option></select></label>
+      <label>JPEG quality: {quality}%<input type="range" min="25" max="95" value={quality} onChange={e => setQuality(e.target.value)} /></label>
+      <small>Strong mode pages को images में बदलता है। Text selectable नहीं रहेगा और OCR layer नहीं बनेगी।</small>
+    </>}
+    <label>Target size in KB (optional)<input type="number" min="1" value={target} onChange={e => setTarget(e.target.value)} placeholder="उदाहरण: 200" /></label>
+    <button className="pct-button" disabled={busy || !file} onClick={compress}>{busy ? 'Compressing...' : 'Compress and Download'}</button>
+    <AdvancedFileStatus message={message} />
+    <small>Target size एक लक्ष्य है, guarantee नहीं। यह version एक compression pass करता है; exact KB के लिए repeated optimization अभी उपलब्ध नहीं है।</small>
   </div></div>
 }
 
 function ImagesToPDFTool() {
-  const [files,setFiles] = useState([])
-  const [busy,setBusy] = useState(false)
-  const [message,setMessage] = useState('')
+  const [files, setFiles] = useState([])
+  const [preset, setPreset] = useState('A4')
+  const [customW, setCustomW] = useState('210')
+  const [customH, setCustomH] = useState('297')
+  const [orientation, setOrientation] = useState('portrait')
+  const [margin, setMargin] = useState('10')
+  const [fit, setFit] = useState('contain')
+  const [name, setName] = useState('images-converted')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  const move = (index, step) => setFiles(old => {
+    const next = [...old], target = index + step
+    if (target < 0 || target >= next.length) return old
+    ;[next[index], next[target]] = [next[target], next[index]]
+    return next
+  })
+
   const convert = async () => {
-    if (!files.length) return setMessage('पहले JPG या PNG images चुनें।')
+    if (!files.length) return setMessage('पहले images चुनें।')
     setBusy(true)
     try {
+      let w, h
+      if (preset === 'custom') { w = Number(customW); h = Number(customH) }
+      else if (preset === 'A3') { w = 297; h = 420 }
+      else if (preset === 'Letter') { w = 215.9; h = 279.4 }
+      else if (preset === 'Legal') { w = 215.9; h = 355.6 }
+      else { w = 210; h = 297 }
+      if (!w || !h || w <= 0 || h <= 0) throw new Error('Custom page dimensions सही भरें।')
+      if (orientation === 'landscape') [w, h] = [Math.max(w, h), Math.min(w, h)]
+      else [w, h] = [Math.min(w, h), Math.max(w, h)]
+      const pageW = w * 72 / 25.4, pageH = h * 72 / 25.4, marginPt = Number(margin) * 72 / 25.4
+      if (!Number.isFinite(marginPt) || marginPt < 0 || marginPt * 2 >= Math.min(pageW, pageH)) throw new Error('Margins सही भरें।')
       const pdf = await PDFDocument.create()
       for (const file of files) {
-        const bytes = await file.arrayBuffer()
-        const image = file.type === 'image/png'
-          ? await pdf.embedPng(bytes)
-          : file.type === 'image/jpeg' || file.type === 'image/jpg'
-            ? await pdf.embedJpg(bytes)
-            : null
-        if (!image) continue
-        const maxW = 595, maxH = 842, margin = 24
-        const scale = Math.min((maxW-margin*2)/image.width,(maxH-margin*2)/image.height,1)
-        const width = image.width*scale
-        const height = image.height*scale
-        const page = pdf.addPage([maxW,maxH])
-        page.drawImage(image,{x:(maxW-width)/2,y:(maxH-height)/2,width,height})
+        const bitmap = await createImageBitmap(file)
+        const canvas = document.createElement('canvas')
+        canvas.width = bitmap.width
+        canvas.height = bitmap.height
+        canvas.getContext('2d').drawImage(bitmap, 0, 0)
+        bitmap.close?.()
+        const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+        if (!png) throw new Error('Image conversion failed: ' + file.name)
+        const image = await pdf.embedPng(await png.arrayBuffer())
+        const availableW = pageW - 2 * marginPt, availableH = pageH - 2 * marginPt
+        let drawW = image.width, drawH = image.height
+        if (fit === 'contain') {
+          const scale = Math.min(availableW / drawW, availableH / drawH)
+          drawW *= scale
+          drawH *= scale
+        } else {
+          drawW = availableW
+          drawH = availableH
+        }
+        const page = pdf.addPage([pageW, pageH])
+        page.drawImage(image, { x: (pageW - drawW) / 2, y: (pageH - drawH) / 2, width: drawW, height: drawH })
+        canvas.width = 1
+        canvas.height = 1
       }
-      if (!pdf.getPageCount()) throw new Error('कोई supported JPG या PNG image नहीं मिली।')
       const bytes = await pdf.save()
-      downloadToolFile(new Blob([bytes],{type:'application/pdf'}),'images-converted.pdf')
-      setMessage(`${pdf.getPageCount()} image pages की PDF तैयार है।`)
-    } catch(e) {
-      setMessage('PDF नहीं बन पाई: ' + (e?.message || 'Image में समस्या।'))
+      downloadToolFile(new Blob([bytes], { type: 'application/pdf' }), (name.trim() || 'images-converted') + '.pdf')
+      setMessage(`${files.length} images · ${preset === 'custom' ? 'Custom' : preset} page · ${orientation} · PDF तैयार है।`)
+    } catch (e) {
+      setMessage('PDF creation error: ' + (e?.message || 'Image process नहीं हुई।'))
     } finally {
       setBusy(false)
     }
   }
-  return <div className="pct-tool"><h2>Images to PDF Converter</h2><div className="pct-card">
-    <p>एक या अधिक JPG/PNG images चुनें। हर image एक PDF page बनेगी।</p>
-    <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple onChange={e=>{setFiles(Array.from(e.target.files || []));setMessage('')}}/>
-    {files.map((f,i)=><p key={i}>{i+1}. {f.name}</p>)}
-    <button className="pct-button" disabled={busy || !files.length} onClick={convert}>{busy ? 'Creating PDF...' : 'Create PDF'}</button>
-    {message && <p className="pct-result">{message}</p>}
+
+  return <div className="pct-tool"><h2>Advanced Images to PDF</h2><div className="pct-card">
+    <p>JPG, PNG और browser-supported image files को multi-page PDF में बदलें।</p>
+    <input type="file" accept="image/*" multiple onChange={e => { setFiles(old => [...old, ...Array.from(e.target.files || [])]); setMessage('') }} />
+    {files.map((f, i) => <div key={i} style={{ border: '1px solid #ddd', borderRadius: 8, padding: 8, margin: '8px 0' }}>
+      {i + 1}. {f.name}
+      <button type="button" className="pct-button" disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
+      <button type="button" className="pct-button" disabled={i === files.length - 1} onClick={() => move(i, 1)}>↓</button>
+      <button type="button" className="pct-button" onClick={() => setFiles(old => old.filter((_, j) => j !== i))}>Remove</button>
+    </div>)}
+    <label>Page size<select value={preset} onChange={e => setPreset(e.target.value)}><option>A4</option><option>A3</option><option>Letter</option><option>Legal</option><option value="custom">Custom (mm)</option></select></label>
+    {preset === 'custom' && <>
+      <label>Width (mm)<input type="number" min="10" value={customW} onChange={e => setCustomW(e.target.value)} /></label>
+      <label>Height (mm)<input type="number" min="10" value={customH} onChange={e => setCustomH(e.target.value)} /></label>
+    </>}
+    <label>Orientation<select value={orientation} onChange={e => setOrientation(e.target.value)}><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+    <label>Margin (mm)<input type="number" min="0" max="50" value={margin} onChange={e => setMargin(e.target.value)} /></label>
+    <label>Image fitting<select value={fit} onChange={e => setFit(e.target.value)}><option value="contain">Fit inside page (no crop)</option><option value="stretch">Fill page (may distort)</option></select></label>
+    <label>Output filename<input value={name} onChange={e => setName(e.target.value)} /></label>
+    <button className="pct-button" disabled={busy || !files.length} onClick={convert}>{busy ? 'Creating PDF...' : 'Create PDF and Download'}</button>
+    <AdvancedFileStatus message={message} />
+    <small>Files browser में process होती हैं। बहुत बड़ी images के लिए memory की जरूरत अधिक हो सकती है।</small>
   </div></div>
 }
 
