@@ -32,7 +32,7 @@ function buildAutomaticAmazonSearch(problem) {
     : `${problem.title || ''} ${problem.summary || ''} ${problem.category || ''}`;
 
   const productRules = [
-    { pattern: /wi.?fi|router|internet signal|network connection/i, query: 'WiFi router range extender network adapter' },
+    { pattern: /wi.?fi|router|internet|network|इंटरनेट|नेटवर्क|वाई.?फाई|वाइ.?फाइ|राउटर/i, query: 'WiFi router range extender network adapter' },
     { pattern: /anniversary|gift|present|birthday|wedding/i, query: `${text} gifts` },
     { pattern: /laptop|computer|pc|keyboard|mouse|monitor/i, query: 'computer laptop accessories' },
     { pattern: /phone|mobile|smartphone|android|iphone/i, query: 'mobile phone accessories' },
