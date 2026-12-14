@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import catalog from './toolCatalog.json'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
@@ -351,9 +352,14 @@ function App() {
                     if (tool === 'Calculate an EMI') {
                       window.location.href = '/tools/emi-calculator/'
                     } else {
-                      setQuery(tool)
-                      setSelectedCategory(null)
-                      window.scrollTo({ top: 0, behavior: 'smooth' })
+                      const page = catalog.find(item => item.title === tool)
+                      if (page) {
+                        window.location.href = page.url
+                      } else {
+                        setQuery(tool)
+                        setSelectedCategory(null)
+                        window.scrollTo({ top: 0, behavior: 'smooth' })
+                      }
                     }
                   }}
                 >
@@ -365,7 +371,7 @@ function App() {
               ))}
             </div>
             <p className="category-footnote">
-              Choose an item to search URL36 for its solution. Dedicated working tools will be added category by category.
+              Choose an item to open its dedicated URL36 guide and follow the practical steps.
             </p>
           </section>
         )}
