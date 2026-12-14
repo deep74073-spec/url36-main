@@ -163,6 +163,806 @@ function InvoiceTool() {
   </div></div>
 }
 
+
+function MobileStorageChecker() {
+  const [total, setTotal] = useState('128')
+  const [used, setUsed] = useState('')
+  const [photos, setPhotos] = useState('')
+  const [apps, setApps] = useState('')
+  const [videos, setVideos] = useState('')
+  const remaining = Number(total) - Number(used || 0)
+  const valid = total !== '' && used !== '' && Number(total) > 0 &&
+    Number(used) >= 0 && Number(used) <= Number(total)
+  return <div className="pct-tool"><h2>Phone Storage Checker</h2><div className="pct-card">
+    <Field label="Total storage (GB)" type="number" value={total} onChange={setTotal}/>
+    <Field label="Storage currently used (GB)" type="number" value={used} onChange={setUsed}/>
+    <Field label="Photos storage (GB)" type="number" value={photos} onChange={setPhotos}/>
+    <Field label="Apps storage (GB)" type="number" value={apps} onChange={setApps}/>
+    <Field label="Videos storage (GB)" type="number" value={videos} onChange={setVideos}/>
+    {valid ? <>
+      <p className="pct-result">Free storage: {money(remaining)} GB</p>
+      <p>Used: {money(Number(used) / Number(total) * 100)}%</p>
+      <p>{remaining < 5 ? 'Storage is nearly full. Review large files and back up important data.' :
+        remaining < 15 ? 'Storage is getting low. Review unused apps and large media.' :
+        'You have a reasonable amount of free storage.'}</p>
+      <p>Entered photos, apps and videos: {money(Number(photos || 0) + Number(apps || 0) + Number(videos || 0))} GB</p>
+    </> : <p>Enter valid storage values. Used storage must not exceed total storage.</p>}
+    <small>This is a manual estimate; it does not read your phone storage automatically.</small>
+  </div></div>
+}
+
+function MobileBatteryChecker() {
+  const [symptom, setSymptom] = useState('fast')
+  const [age, setAge] = useState('normal')
+  const advice = {
+    fast: ['Open Settings → Battery → Battery usage.', 'Identify apps using unusually high battery in the background.', 'Restrict background activity for apps you do not need.', 'Check whether screen brightness or location use is high.'],
+    heat: ['Stop demanding apps and let the phone cool naturally.', 'Remove the case temporarily if it traps heat.', 'Avoid gaming or video recording while charging.', 'If the phone swells, smells unusual or becomes dangerously hot, stop using it and seek authorised service.'],
+    idle: ['Check battery usage while the screen is off.', 'Review background data and battery access for recently installed apps.', 'Check weak network signal and unnecessary location access.', 'Restart the phone and compare overnight drain.'],
+    charge: ['Try a compatible, undamaged charger and cable.', 'Check the charging port for visible debris; do not insert metal objects.', 'Restart the phone and test another wall outlet.', 'If charging remains abnormal, contact authorised service.']
+  }
+  return <div className="pct-tool"><h2>Battery Drain Troubleshooter</h2><div className="pct-card">
+    <label>What problem are you facing?
+      <select value={symptom} onChange={e => setSymptom(e.target.value)}>
+        <option value="fast">Battery drains quickly</option><option value="heat">Phone gets hot</option>
+        <option value="idle">Battery drains when idle</option><option value="charge">Charging is slow or not working</option>
+      </select>
+    </label>
+    <label>Phone age
+      <select value={age} onChange={e => setAge(e.target.value)}>
+        <option value="new">Less than 1 year</option><option value="normal">1–2 years</option><option value="old">More than 2 years</option>
+      </select>
+    </label>
+    <h3>Recommended checks</h3>
+    <ol>{advice[symptom].map(x => <li key={x}>{x}</li>)}</ol>
+    <p>{age === 'old' ? 'An older battery may have reduced capacity. Ask an authorised service centre to test battery health.' : 'Check battery usage trends for a day before deciding whether service is needed.'}</p>
+    <small>This tool provides general troubleshooting, not a hardware diagnosis.</small>
+  </div></div>
+}
+
+function MobileInternetHelper() {
+  const [problem, setProblem] = useState('no-data')
+  const steps = {
+    'no-data': ['Confirm mobile data is enabled for the correct SIM.', 'Check data balance, plan validity and daily limit.', 'Turn airplane mode on briefly, then turn it off.', 'Restart the phone and test again.'],
+    slow: ['Check signal strength and whether the network is congested.', 'Pause downloads and background streaming.', 'Test in another location.', 'Compare with another device on the same network.'],
+    calls: ['Check whether the issue affects calls, data or both.', 'Restart the phone and confirm the preferred network mode is automatic.', 'Check SIM status and operator service alerts.', 'Contact your mobile operator if the issue continues.'],
+    sim: ['Power off the phone before reseating a removable SIM.', 'Check whether the SIM is detected in Settings.', 'Test the SIM in another compatible phone if possible.', 'Contact your operator for SIM replacement if it remains undetected.']
+  }
+  return <div className="pct-tool"><h2>Mobile Internet Troubleshooter</h2><div className="pct-card">
+    <label>Select your problem
+      <select value={problem} onChange={e => setProblem(e.target.value)}>
+        <option value="no-data">Mobile data not working</option><option value="slow">Internet is slow</option>
+        <option value="calls">Calls or network unavailable</option><option value="sim">SIM not detected</option>
+      </select>
+    </label>
+    <h3>Try these steps in order</h3>
+    <ol>{steps[problem].map(x => <li key={x}>{x}</li>)}</ol>
+    <p>If several devices on the same operator are affected, contact the operator using its official support channel.</p>
+  </div></div>
+}
+
+function PhoneSettingsFinder() {
+  const entries = [
+    ['Battery usage', 'Settings → Battery', 'See which apps use battery.'],
+    ['Storage', 'Settings → Storage', 'Review space used by apps and files.'],
+    ['App permissions', 'Settings → Apps → Select app → Permissions', 'Manage camera, microphone, location and other access.'],
+    ['Mobile data', 'Settings → Network & Internet / Connections → SIMs', 'Manage mobile data and SIM options.'],
+    ['Wi-Fi', 'Settings → Network & Internet / Connections → Wi-Fi', 'Choose and manage wireless networks.'],
+    ['Bluetooth', 'Settings → Connected devices / Connections → Bluetooth', 'Pair and manage Bluetooth devices.'],
+    ['Hotspot', 'Settings → Network & Internet / Connections → Hotspot', 'Share your mobile connection.'],
+    ['Display size', 'Settings → Display → Display size and text', 'Adjust text and interface size.'],
+    ['Screen brightness', 'Settings → Display', 'Adjust brightness and screen timeout.'],
+    ['Default apps', 'Settings → Apps → Default apps', 'Choose browser, phone and other default apps.'],
+    ['Location', 'Settings → Location', 'Manage device location access.'],
+    ['Software update', 'Settings → System → Software update', 'Check for available system updates.']
+  ]
+  const [query, setQuery] = useState('')
+  const results = entries.filter(x => x.join(' ').toLowerCase().includes(query.toLowerCase()))
+  return <div className="pct-tool"><h2>Phone Settings Finder</h2><div className="pct-card">
+    <Field label="Search a setting" value={query} onChange={setQuery} placeholder="Try battery, hotspot, permissions..."/>
+    {results.length ? results.map(x => <div key={x[0]}><h3>{x[0]}</h3><p><strong>Common path:</strong> {x[1]}</p><p>{x[2]}</p></div>) : <p>No matching setting found. Try another keyword.</p>}
+    <small>Menu names vary by Android version and phone manufacturer.</small>
+  </div></div>
+}
+
+
+function AppCrashHelper() {
+  const [device, setDevice] = useState('android')
+  const [problem, setProblem] = useState('startup')
+  const [app, setApp] = useState('')
+  const advice = {
+    startup: ['Force stop the app and open it again.', 'Restart your phone.', 'Check for an app update in the official store.', 'Check whether enough storage is available.'],
+    freeze: ['Close other heavy apps and retry.', 'Restart the device.', 'Check whether the app has pending updates.', 'Note which action causes the app to freeze.'],
+    install: ['Check device compatibility and available storage.', 'Use only the official app store or publisher website.', 'Check your internet connection.', 'Avoid unofficial APK files.'],
+    update: ['Restart the device and retry the update.', 'Check available storage and network connection.', 'Confirm the device operating system is supported.', 'Contact the app publisher if the error continues.']
+  }
+  return <div className="pct-tool"><h2>App Crash Troubleshooter</h2><div className="pct-card">
+    <Field label="App name" value={app} onChange={setApp} placeholder="Enter app name"/>
+    <label>Device
+      <select value={device} onChange={e => setDevice(e.target.value)}>
+        <option value="android">Android</option><option value="ios">iPhone / iPad</option><option value="computer">Windows / Mac</option>
+      </select>
+    </label>
+    <label>Problem
+      <select value={problem} onChange={e => setProblem(e.target.value)}>
+        <option value="startup">App does not open</option><option value="freeze">App freezes or closes</option>
+        <option value="install">Cannot install app</option><option value="update">App update fails</option>
+      </select>
+    </label>
+    <h3>Recommended troubleshooting</h3>
+    <ol>{advice[problem].map(x => <li key={x}>{x}</li>)}</ol>
+    <p>Device selected: {device === 'android' ? 'Android' : device === 'ios' ? 'iPhone / iPad' : 'Computer'}</p>
+    {app && <p>Issue being checked: {app}</p>}
+    <small>Menu names and available repair options depend on your device and operating system.</small>
+  </div></div>
+}
+
+function SoftwareCompareTool() {
+  const [a, setA] = useState({name:'', price:'', platform:'', privacy:'', features:''})
+  const [b, setB] = useState({name:'', price:'', platform:'', privacy:'', features:''})
+  const fields = [['name','Software name'],['price','Price per month'],['platform','Supported platform'],['privacy','Privacy / data policy'],['features','Main features']]
+  const update = (which, key, value) => (which === 'a' ? setA : setB)(old => ({...old,[key]:value}))
+  return <div className="pct-tool"><h2>Software Alternatives Comparator</h2><div className="pct-card">
+    {[['Option A',a,'a'],['Option B',b,'b']].map(([title,obj,which]) => <section key={which}>
+      <h3>{title}</h3>
+      {fields.map(([key,label]) => <Field key={key} label={label} value={obj[key]} onChange={v => update(which,key,v)}/>)}
+    </section>)}
+    <h3>Comparison</h3>
+    <p>{a.name || 'Option A'}: {a.price ? a.price : 'Price not entered'}; {a.platform || 'Platform not entered'}.</p>
+    <p>{b.name || 'Option B'}: {b.price ? b.price : 'Price not entered'}; {b.platform || 'Platform not entered'}.</p>
+    <p><strong>Privacy:</strong> A: {a.privacy || 'Not checked'} | B: {b.privacy || 'Not checked'}</p>
+    <p><strong>Features:</strong> A: {a.features || 'Not entered'} | B: {b.features || 'Not entered'}</p>
+    <small>Compare official pricing, renewal terms and privacy policies before choosing.</small>
+  </div></div>
+}
+
+function AppPermissionChecker() {
+  const permissions = ['Camera','Microphone','Location','Contacts','Photos and files','Notifications','Nearby devices']
+  const [app,setApp] = useState('')
+  const [selected,setSelected] = useState([])
+  const [needed,setNeeded] = useState([])
+  const toggle = (value, setter, current) => setter(current.includes(value) ? current.filter(x => x !== value) : [...current,value])
+  const unnecessary = selected.filter(x => !needed.includes(x))
+  return <div className="pct-tool"><h2>App Permissions Checker</h2><div className="pct-card">
+    <Field label="App name" value={app} onChange={setApp} placeholder="Enter app name"/>
+    <h3>Permissions currently allowed</h3>
+    {permissions.map(x => <label key={x}><input type="checkbox" checked={selected.includes(x)} onChange={() => toggle(x,setSelected,selected)}/> {x}</label>)}
+    <h3>Permissions needed for this app's purpose</h3>
+    {permissions.map(x => <label key={x}><input type="checkbox" checked={needed.includes(x)} onChange={() => toggle(x,setNeeded,needed)}/> {x}</label>)}
+    <p>Allowed permissions selected: {selected.length}</p>
+    <p>Permissions to review: {unnecessary.length ? unnecessary.join(', ') : 'None identified from your selections.'}</p>
+    <small>This is a manual review, not a scan of installed apps. A permission may be necessary for a feature you use.</small>
+  </div></div>
+}
+
+function SafeUpdatePlanner() {
+  const items = [
+    'Back up important photos, documents and messages.',
+    'Check that the update comes from the official device or app settings.',
+    'Confirm sufficient free storage is available.',
+    'Connect to a trusted and stable network.',
+    'Charge the device adequately before updating.',
+    'Read the update notes and compatibility information.',
+    'Do not switch off the device during installation.',
+    'After updating, check important apps and settings.'
+  ]
+  const [done,setDone] = useState([])
+  return <div className="pct-tool"><h2>Safe Software Update Planner</h2><div className="pct-card">
+    <p>{done.length} of {items.length} preparation steps completed</p>
+    {items.map((x,i) => <label key={i}><input type="checkbox" checked={done.includes(i)} onChange={e => setDone(old => e.target.checked ? [...old,i] : old.filter(n => n !== i))}/> {x}</label>)}
+    <p className="pct-result">{done.length === items.length ? 'Preparation checklist complete. Review the official update instructions before proceeding.' : 'Complete the checks before starting the update.'}</p>
+    <button className="pct-button" onClick={() => setDone([])}>Reset checklist</button>
+  </div></div>
+}
+
+function SlowComputerHelper() {
+  const [os, setOs] = useState('windows')
+  const [symptom, setSymptom] = useState('overall')
+  const checks = {
+    overall: ['Restart the computer and check whether the slowdown continues.', 'Open Task Manager or Activity Monitor and identify high CPU, memory or disk usage.', 'Close unused applications and browser tabs.', 'Check available storage and install pending trusted system updates.'],
+    startup: ['Review startup applications in system settings.', 'Disable only non-essential startup applications.', 'Restart and compare boot time.', 'Keep security software enabled.'],
+    internet: ['Test the connection in another browser.', 'Pause large downloads and background sync.', 'Restart the router if other devices are also affected.', 'Check whether the issue is limited to one website.'],
+    freeze: ['Wait briefly to see whether the application recovers.', 'Close the unresponsive application using system controls.', 'Restart if the entire system remains frozen.', 'Check system updates and available memory.']
+  }
+  return <div className="pct-tool"><h2>Slow Computer Troubleshooter</h2><div className="pct-card">
+    <label>Operating system<select value={os} onChange={e => setOs(e.target.value)}><option value="windows">Windows</option><option value="mac">macOS</option><option value="linux">Linux</option></select></label>
+    <label>Main problem<select value={symptom} onChange={e => setSymptom(e.target.value)}><option value="overall">Computer is generally slow</option><option value="startup">Slow startup</option><option value="internet">Browser or internet feels slow</option><option value="freeze">Computer freezes or hangs</option></select></label>
+    <h3>Recommended checks</h3>
+    <ol>{checks[symptom].map(x => <li key={x}>{x}</li>)}</ol>
+    <p>Selected system: {os === 'mac' ? 'macOS' : os === 'linux' ? 'Linux' : 'Windows'}</p>
+    <small>These are diagnostic steps, not an automatic scan or repair of your computer.</small>
+  </div></div>
+}
+
+function ComputerStorageHelper() {
+  const [total, setTotal] = useState('512')
+  const [used, setUsed] = useState('')
+  const [drive, setDrive] = useState('C:')
+  const valid = total !== '' && used !== '' && Number(total) > 0 && Number(used) >= 0 && Number(used) <= Number(total)
+  const free = Number(total) - Number(used || 0)
+  return <div className="pct-tool"><h2>Computer Storage Checker</h2><div className="pct-card">
+    <Field label="Drive name" value={drive} onChange={setDrive}/>
+    <Field label="Total capacity (GB)" type="number" value={total} onChange={setTotal}/>
+    <Field label="Used space (GB)" type="number" value={used} onChange={setUsed}/>
+    {valid ? <>
+      <p className="pct-result">{drive} free space: {free.toFixed(2)} GB</p>
+      <p>Used: {(Number(used) / Number(total) * 100).toFixed(1)}%</p>
+      <p>{free < 10 ? 'Very low free space. Review large files and safely remove unnecessary items.' : free < 30 ? 'Storage is getting low. Review downloads and unused applications.' : 'Available storage looks reasonable.'}</p>
+    </> : <p>Enter valid values. Used space must not exceed total capacity.</p>}
+    <small>Manual calculator only. It does not scan your computer drives.</small>
+  </div></div>
+}
+
+function KeyboardMouseHelper() {
+  const [device, setDevice] = useState('keyboard')
+  const [issue, setIssue] = useState('not-working')
+  const advice = {
+    keyboard: {
+      'not-working': ['Check the USB or wireless connection.', 'Try another USB port if available.', 'Check battery level for a wireless keyboard.', 'Restart the computer and test again.'],
+      keys: ['Check whether the affected keys are physically stuck.', 'Test the keyboard in another application.', 'Check keyboard layout and language settings.', 'Disconnect and reconnect the keyboard.'],
+      delay: ['Check wireless battery level and signal.', 'Move the receiver closer if using a wireless device.', 'Close resource-heavy applications.', 'Test with another port or device if possible.']
+    },
+    mouse: {
+      'not-working': ['Check the cable, USB receiver or Bluetooth connection.', 'Replace or recharge the battery if wireless.', 'Try another USB port.', 'Restart the computer and reconnect the mouse.'],
+      pointer: ['Clean the sensor area and use a suitable surface.', 'Check pointer speed and sensitivity settings.', 'Reconnect the mouse.', 'Test the mouse on another computer if possible.'],
+      scroll: ['Check for dirt around the scroll wheel.', 'Review scrolling settings.', 'Reconnect the mouse.', 'Test another mouse to identify a hardware issue.']
+    }
+  }
+  return <div className="pct-tool"><h2>Keyboard & Mouse Troubleshooter</h2><div className="pct-card">
+    <label>Choose device<select value={device} onChange={e => {setDevice(e.target.value);setIssue('not-working')}}><option value="keyboard">Keyboard</option><option value="mouse">Mouse</option></select></label>
+    <label>Choose issue<select value={issue} onChange={e => setIssue(e.target.value)}>
+      <option value="not-working">Device not working</option>
+      {device === 'keyboard' ? <option value="keys">Some keys not working</option> : <><option value="pointer">Pointer movement problem</option><option value="scroll">Scroll wheel problem</option></>}
+      <option value="delay">Delayed response</option>
+    </select></label>
+    <h3>Suggested checks</h3>
+    <ol>{(advice[device][issue] || advice[device]['not-working']).map(x => <li key={x}>{x}</li>)}</ol>
+    <small>Do not open or disassemble a device unless you are qualified to do so.</small>
+  </div></div>
+}
+
+function PCMaintenancePlanner() {
+  const items = [
+    'Back up important files.',
+    'Install operating system and security updates from official sources.',
+    'Review installed applications and remove only software you recognise and no longer need.',
+    'Check available storage and organise large files.',
+    'Keep air vents clear and clean external dust carefully.',
+    'Review startup applications.',
+    'Run a trusted security scan.',
+    'Check that important files are backed up successfully.',
+    'Restart the computer and check for unusual warnings.'
+  ]
+  const [done, setDone] = useState([])
+  return <div className="pct-tool"><h2>PC Maintenance Checklist</h2><div className="pct-card">
+    <p>{done.length} of {items.length} maintenance tasks completed</p>
+    <div>{items.map((x,i) => <label key={i}><input type="checkbox" checked={done.includes(i)} onChange={e => setDone(old => e.target.checked ? [...old,i] : old.filter(n => n !== i))}/> {x}</label>)}</div>
+    <p className="pct-result">{done.length === items.length ? 'Checklist completed. Continue with regular backups and updates.' : 'Tick each task after completing it.'}</p>
+    <button className="pct-button" onClick={() => setDone([])}>Reset checklist</button>
+  </div></div>
+}
+
+function WifiTroubleshooter() {
+  const [issue,setIssue] = useState('no-connection')
+  const [device,setDevice] = useState('phone')
+  const advice = {
+    'no-connection': ['Check that Wi-Fi is switched on.', 'Confirm the correct network and password.', 'Restart Wi-Fi on your device.', 'Restart the router if other devices are also disconnected.'],
+    'slow': ['Move closer to the router.', 'Pause large downloads and streaming.', 'Test another device on the same network.', 'Restart the router if the slowdown affects all devices.'],
+    'disconnect': ['Check whether the router is overheating or restarting.', 'Forget and reconnect to the network.', 'Check router placement and signal strength.', 'Contact your internet provider if repeated disconnections continue.'],
+    'password': ['Check uppercase and lowercase characters.', 'Confirm that you selected the correct network.', 'Check the router label or administrator instructions.', 'Do not share your Wi-Fi password publicly.']
+  }
+  return <div className="pct-tool"><h2>Wi-Fi Troubleshooter</h2><div className="pct-card">
+    <label>Device<select value={device} onChange={e=>setDevice(e.target.value)}><option value="phone">Phone</option><option value="laptop">Laptop</option><option value="smart-tv">Smart TV</option><option value="other">Other device</option></select></label>
+    <label>Problem<select value={issue} onChange={e=>setIssue(e.target.value)}><option value="no-connection">Wi-Fi not connecting</option><option value="slow">Wi-Fi is slow</option><option value="disconnect">Wi-Fi keeps disconnecting</option><option value="password">Password not accepted</option></select></label>
+    <h3>Suggested steps</h3><ol>{advice[issue].map(x=><li key={x}>{x}</li>)}</ol>
+    <p>Selected device: {device}</p>
+    <small>These steps guide troubleshooting; they do not access or change router settings automatically.</small>
+  </div></div>
+}
+
+function InternetSpeedHelper() {
+  const [download,setDownload] = useState('')
+  const [upload,setUpload] = useState('')
+  const [ping,setPing] = useState('')
+  const valid = download !== '' && upload !== '' && ping !== '' && Number(download)>=0 && Number(upload)>=0 && Number(ping)>=0
+  return <div className="pct-tool"><h2>Internet Speed Checker</h2><div className="pct-card">
+    <Field label="Download speed (Mbps)" type="number" value={download} onChange={setDownload}/>
+    <Field label="Upload speed (Mbps)" type="number" value={upload} onChange={setUpload}/>
+    <Field label="Ping / latency (ms)" type="number" value={ping} onChange={setPing}/>
+    {valid ? <>
+      <p className="pct-result">Download: {Number(download).toFixed(2)} Mbps</p>
+      <p>Upload: {Number(upload).toFixed(2)} Mbps</p>
+      <p>Latency: {Number(ping).toFixed(0)} ms</p>
+      <p>{Number(download)>=100 ? 'Strong download speed for many household uses.' : Number(download)>=25 ? 'Generally suitable for everyday browsing and many video calls.' : Number(download)>=5 ? 'Basic browsing may work; multiple high-quality streams may struggle.' : 'Very limited download speed. Check your connection and provider plan.'}</p>
+      <p>{Number(ping)<=30 ? 'Low latency.' : Number(ping)<=100 ? 'Moderate latency.' : 'High latency; real-time gaming and calls may be affected.'}</p>
+    </> : <p>Enter non-negative download, upload and ping values.</p>}
+    <small>Enter results from a speed test service. This calculator does not run a live network speed test.</small>
+  </div></div>
+}
+
+function DNSSettingsGuide() {
+  const [system,setSystem] = useState('android')
+  const [purpose,setPurpose] = useState('automatic')
+  const paths = {
+    android: 'Settings → Network & Internet / Connections → Private DNS',
+    windows: 'Settings → Network & Internet → Advanced network settings → More network adapter options → Adapter Properties → IPv4',
+    mac: 'System Settings → Network → Select connection → Details → DNS',
+    iphone: 'Settings → Wi-Fi → Tap the information icon beside your network → Configure DNS'
+  }
+  return <div className="pct-tool"><h2>DNS Settings Guide</h2><div className="pct-card">
+    <label>Device<select value={system} onChange={e=>setSystem(e.target.value)}><option value="android">Android</option><option value="windows">Windows</option><option value="mac">Mac</option><option value="iphone">iPhone / iPad</option></select></label>
+    <label>What do you want to do?<select value={purpose} onChange={e=>setPurpose(e.target.value)}><option value="automatic">Keep automatic DNS</option><option value="custom">Understand custom DNS</option><option value="problem">Troubleshoot DNS problem</option></select></label>
+    <h3>Typical settings location</h3><p>{paths[system]}</p>
+    {purpose==='automatic' ? <p>Automatic DNS is a good default for most users. Your network or internet provider normally supplies DNS settings.</p> : purpose==='custom' ? <p>Custom DNS lets you choose a DNS provider. Check its privacy policy and reliability before changing settings. Record the original settings first.</p> : <ol><li>Check whether other websites open.</li><li>Restart the browser and device.</li><li>Restart the router if appropriate.</li><li>Restore automatic DNS if a recent custom change caused the problem.</li></ol>}
+    <small>Menu names vary by operating system version and device manufacturer. This guide does not change DNS settings for you.</small>
+  </div></div>
+}
+
+function NetworkProblemSolver() {
+  const [problem,setProblem] = useState('all')
+  const [scope,setScope] = useState('one')
+  const steps = {
+    all: ['Check Wi-Fi or Ethernet connection status.', 'Restart the affected device.', 'Check router lights and cables.', 'Contact the internet provider if all devices remain offline.'],
+    website: ['Try opening another website.', 'Check the website address.', 'Try another browser.', 'Check whether the website itself is unavailable.'],
+    intermittent: ['Check cables and wireless signal.', 'Move closer to the router.', 'Note when the connection drops.', 'Ask the provider to check repeated line interruptions.'],
+    ethernet: ['Reconnect both ends of the Ethernet cable.', 'Try another router port or known-good cable.', 'Check network adapter status.', 'Restart the router and computer if needed.']
+  }
+  return <div className="pct-tool"><h2>Network Problems Solver</h2><div className="pct-card">
+    <label>Problem<select value={problem} onChange={e=>setProblem(e.target.value)}><option value="all">No internet connection</option><option value="website">Only one website is not opening</option><option value="intermittent">Connection keeps dropping</option><option value="ethernet">Ethernet connection problem</option></select></label>
+    <label>Where does the problem occur?<select value={scope} onChange={e=>setScope(e.target.value)}><option value="one">One device</option><option value="multiple">Multiple devices</option></select></label>
+    <h3>Recommended troubleshooting</h3><ol>{steps[problem].map(x=><li key={x}>{x}</li>)}</ol>
+    <p>{scope==='multiple' ? 'Because multiple devices are affected, check the router and internet provider first.' : 'Because one device is affected, start by checking that device and its network settings.'}</p>
+    <small>A guided checklist only; no network scan or router configuration is performed.</small>
+  </div></div>
+}
+
+function WebsitePlanningTool() {
+  const [type,setType] = useState('business')
+  const [name,setName] = useState('')
+  const [budget,setBudget] = useState('5000')
+  const [goal,setGoal] = useState('leads')
+  const plans = {
+    business: ['Homepage with business introduction','Services or products page','About and contact pages','Mobile-friendly design','Contact form and analytics'],
+    blog: ['Homepage and article categories','SEO-friendly article template','About and contact pages','Fast mobile layout','Search Console and sitemap'],
+    portfolio: ['Introduction and skills section','Project gallery','About and experience page','Contact details','Mobile-friendly design'],
+    store: ['Product catalogue','Product detail pages','Shopping cart and checkout','Shipping, returns and privacy policies','Payment and order management']
+  }
+  return <div className="pct-tool"><h2>Website Planning Tool</h2><div className="pct-card">
+    <Field label="Website or business name" value={name} onChange={setName} placeholder="Enter name"/>
+    <label>Website type<select value={type} onChange={e=>setType(e.target.value)}><option value="business">Business website</option><option value="blog">Blog</option><option value="portfolio">Portfolio</option><option value="store">Online store</option></select></label>
+    <Field label="Estimated starting budget (₹)" type="number" value={budget} onChange={setBudget}/>
+    <label>Main goal<select value={goal} onChange={e=>setGoal(e.target.value)}><option value="leads">Get customer enquiries</option><option value="sales">Sell products</option><option value="traffic">Get website traffic</option><option value="profile">Showcase work</option></select></label>
+    <h3>Suggested website structure</h3>
+    <ol>{plans[type].map(x=><li key={x}>{x}</li>)}</ol>
+    <p><strong>Project:</strong> {name || 'Your website'}</p>
+    <p><strong>Budget entered:</strong> ₹{Number(budget || 0).toLocaleString('en-IN')}</p>
+    <p><strong>Goal:</strong> {goal}</p>
+    <small>This creates a planning outline, not a live website or a verified cost quotation.</small>
+  </div></div>
+}
+
+function DomainHostingComparator() {
+  const [a,setA] = useState({name:'',price:'',renewal:'',storage:'',ssl:'',support:''})
+  const [b,setB] = useState({name:'',price:'',renewal:'',storage:'',ssl:'',support:''})
+  const fields = [['name','Provider or plan name'],['price','First-year price (₹)'],['renewal','Renewal price (₹)'],['storage','Storage and bandwidth'],['ssl','SSL included?'],['support','Support details']]
+  const update = (which,key,value) => (which === 'a' ? setA : setB)(old=>({...old,[key]:value}))
+  return <div className="pct-tool"><h2>Domain & Hosting Comparator</h2><div className="pct-card">
+    {[['Option A',a,'a'],['Option B',b,'b']].map(([title,obj,which])=><section key={which}>
+      <h3>{title}</h3>
+      {fields.map(([key,label])=><Field key={key} label={label} value={obj[key]} onChange={v=>update(which,key,v)}/>)}
+    </section>)}
+    <h3>Comparison summary</h3>
+    <p><strong>{a.name || 'Option A'}</strong>: First year ₹{a.price || 'Not entered'}; renewal ₹{a.renewal || 'Not entered'}.</p>
+    <p><strong>{b.name || 'Option B'}</strong>: First year ₹{b.price || 'Not entered'}; renewal ₹{b.renewal || 'Not entered'}.</p>
+    <p>Compare storage, SSL and support before purchasing.</p>
+    <small>Enter current provider prices yourself. Check taxes, renewal terms, backups and cancellation conditions on official websites.</small>
+  </div></div>
+}
+
+function WebsiteErrorHelper() {
+  const [error,setError] = useState('404')
+  const [platform,setPlatform] = useState('wordpress')
+  const advice = {
+    '404': ['Check whether the URL is typed correctly.', 'Check whether the page was moved or renamed.', 'Review redirects and permalink settings.', 'Check internal links pointing to the missing page.'],
+    '500': ['Check recent code, plugin or theme changes.', 'Review server error logs.', 'Check server resource limits.', 'Contact your hosting provider if the error continues.'],
+    '403': ['Check file and folder permissions.', 'Review security or firewall rules.', 'Check whether access restrictions were added.', 'Ask the hosting provider to inspect server rules.'],
+    ssl: ['Check whether the SSL certificate is valid and unexpired.', 'Confirm the certificate covers the correct domain.', 'Check HTTPS and redirect configuration.', 'Contact the certificate provider or host if renewal fails.'],
+    slow: ['Check image sizes and page scripts.', 'Review caching and hosting resource usage.', 'Test important pages on mobile.', 'Use a trusted performance testing tool.']
+  }
+  return <div className="pct-tool"><h2>Website Error Troubleshooter</h2><div className="pct-card">
+    <label>Website platform<select value={platform} onChange={e=>setPlatform(e.target.value)}><option value="wordpress">WordPress</option><option value="html">HTML / Static website</option><option value="shop">E-commerce platform</option><option value="other">Other</option></select></label>
+    <label>Problem<select value={error} onChange={e=>setError(e.target.value)}><option value="404">404 Page not found</option><option value="500">500 Server error</option><option value="403">403 Forbidden</option><option value="ssl">SSL / HTTPS warning</option><option value="slow">Website loading slowly</option></select></label>
+    <h3>Recommended checks</h3><ol>{advice[error].map(x=><li key={x}>{x}</li>)}</ol>
+    <p>Selected platform: {platform}</p>
+    <small>Back up website files before making server or configuration changes. This tool does not access your hosting account.</small>
+  </div></div>
+}
+
+function WebsiteSEOPlanner() {
+  const items = [
+    'Give every important page a unique descriptive title.',
+    'Write a useful meta description for each important page.',
+    'Use one clear main heading on each page.',
+    'Create helpful original content that answers search intent.',
+    'Use descriptive URLs and relevant internal links.',
+    'Add descriptive alt text to meaningful images.',
+    'Check that important pages work on mobile devices.',
+    'Create and submit an XML sitemap.',
+    'Verify the website in Google Search Console.',
+    'Check indexing and fix broken links.',
+    'Use HTTPS and keep the website secure.'
+  ]
+  const [done,setDone] = useState([])
+  return <div className="pct-tool"><h2>Website SEO Basics Checklist</h2><div className="pct-card">
+    <p>{done.length} of {items.length} SEO checks completed</p>
+    {items.map((x,i)=><label key={i}><input type="checkbox" checked={done.includes(i)} onChange={e=>setDone(old=>e.target.checked?[...old,i]:old.filter(n=>n!==i))}/> {x}</label>)}
+    <p className="pct-result">{done.length===items.length ? 'All checklist items marked complete. Review them periodically.' : 'Complete the checks that apply to your website.'}</p>
+    <button className="pct-button" onClick={()=>setDone([])}>Reset checklist</button>
+    <small>SEO checklist only. Completing it does not guarantee rankings or traffic.</small>
+  </div></div>
+}
+
+function downloadToolFile(blob, filename) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function PDFToWordTool() {
+  const [file,setFile] = useState(null)
+  const [busy,setBusy] = useState(false)
+  const [message,setMessage] = useState('')
+  const convert = async () => {
+    if (!file) return setMessage('पहले PDF फाइल चुनें।')
+    setBusy(true)
+    setMessage('PDF का text पढ़ा जा रहा है...')
+    try {
+      const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+      const data = new Uint8Array(await file.arrayBuffer())
+      const pdf = await pdfjs.getDocument({data, disableWorker:true}).promise
+      const paragraphs = []
+      for (let i=1; i<=pdf.numPages; i++) {
+        const page = await pdf.getPage(i)
+        const content = await page.getTextContent()
+        const text = content.items.map(item => item.str || '').join(' ')
+        paragraphs.push({text: `Page ${i}\n${text}`})
+      }
+      const {Document,Paragraph,Packer} = await import('docx')
+      const doc = new Document({
+        sections: [{
+          children: paragraphs.flatMap((item,index) => [
+            new Paragraph({text:item.text}),
+            ...(index < paragraphs.length-1 ? [new Paragraph({text:''})] : [])
+          ])
+        }]
+      })
+      const blob = await Packer.toBlob(doc)
+      downloadToolFile(blob, file.name.replace(/\.pdf$/i,'') + '.docx')
+      setMessage('Word फाइल तैयार है। ध्यान दें: यह text conversion है; PDF का original layout, tables और images पूरी तरह सुरक्षित नहीं रहेंगे।')
+    } catch(e) {
+      setMessage('Conversion नहीं हो पाया: ' + (e?.message || 'PDF पढ़ने में समस्या।'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <div className="pct-tool"><h2>PDF to Word Converter</h2><div className="pct-card">
+    <p>ऐसी PDF चुनें जिसमें text select या copy किया जा सकता हो।</p>
+    <input type="file" accept="application/pdf,.pdf" onChange={e=>{setFile(e.target.files?.[0] || null);setMessage('')}}/>
+    {file && <p>Selected: {file.name}</p>}
+    <button className="pct-button" disabled={busy || !file} onClick={convert}>{busy ? 'Converting...' : 'Convert to Word'}</button>
+    {message && <p className="pct-result">{message}</p>}
+    <small>Scanned/image-only PDF के लिए OCR उपलब्ध नहीं है।</small>
+  </div></div>
+}
+
+function MergePDFTool() {
+  const [files,setFiles] = useState([])
+  const [busy,setBusy] = useState(false)
+  const [message,setMessage] = useState('')
+  const merge = async () => {
+    if (files.length < 2) return setMessage('कम से कम 2 PDF चुनें।')
+    setBusy(true)
+    try {
+      const merged = await PDFDocument.create()
+      for (const file of files) {
+        const source = await PDFDocument.load(await file.arrayBuffer())
+        const pages = await merged.copyPages(source, source.getPageIndices())
+        pages.forEach(page=>merged.addPage(page))
+      }
+      const bytes = await merged.save()
+      downloadToolFile(new Blob([bytes],{type:'application/pdf'}),'merged-document.pdf')
+      setMessage('PDF फाइलें सफलतापूर्वक merge हो गईं।')
+    } catch(e) {
+      setMessage('Merge नहीं हो पाया: ' + (e?.message || 'PDF में समस्या।'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <div className="pct-tool"><h2>Merge PDF Files</h2><div className="pct-card">
+    <p>PDF फाइलें चुनें। चुने गए क्रम में pages जोड़े जाएंगे।</p>
+    <input type="file" accept="application/pdf,.pdf" multiple onChange={e=>{setFiles(Array.from(e.target.files || []));setMessage('')}}/>
+    {files.map((f,i)=><p key={i}>{i+1}. {f.name}</p>)}
+    <button className="pct-button" disabled={busy || files.length<2} onClick={merge}>{busy ? 'Merging...' : 'Merge and Download'}</button>
+    {message && <p className="pct-result">{message}</p>}
+    <small>Encrypted या damaged PDFs merge नहीं हो पाएं तो पहले उन्हें ठीक या unlock करना पड़ सकता है।</small>
+  </div></div>
+}
+
+function CompressPDFTool() {
+  const [file,setFile] = useState(null)
+  const [busy,setBusy] = useState(false)
+  const [message,setMessage] = useState('')
+  const compress = async () => {
+    if (!file) return setMessage('पहले PDF चुनें।')
+    setBusy(true)
+    try {
+      const source = await PDFDocument.load(await file.arrayBuffer())
+      const bytes = await source.save({useObjectStreams:true, addDefaultPage:false})
+      const before = file.size
+      const after = bytes.length
+      downloadToolFile(new Blob([bytes],{type:'application/pdf'}),file.name.replace(/\.pdf$/i,'')+'-optimized.pdf')
+      const change = before ? ((before-after)/before*100).toFixed(1) : '0'
+      setMessage(`Original: ${(before/1024).toFixed(1)} KB | New: ${(after/1024).toFixed(1)} KB | Size change: ${change}%`)
+    } catch(e) {
+      setMessage('PDF optimize नहीं हो पाया: ' + (e?.message || 'फाइल में समस्या।'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <div className="pct-tool"><h2>Compress PDF</h2><div className="pct-card">
+    <p>PDF चुनें। यह tool PDF को दोबारा save करके file size कम करने की कोशिश करेगा।</p>
+    <input type="file" accept="application/pdf,.pdf" onChange={e=>{setFile(e.target.files?.[0] || null);setMessage('')}}/>
+    {file && <p>{file.name} — {(file.size/1024).toFixed(1)} KB</p>}
+    <button className="pct-button" disabled={busy || !file} onClick={compress}>{busy ? 'Optimizing...' : 'Optimize PDF'}</button>
+    {message && <p className="pct-result">{message}</p>}
+    <small>यह advanced image compression नहीं है। कुछ PDFs छोटी होने के बजाय बड़ी भी हो सकती हैं।</small>
+  </div></div>
+}
+
+function ImagesToPDFTool() {
+  const [files,setFiles] = useState([])
+  const [busy,setBusy] = useState(false)
+  const [message,setMessage] = useState('')
+  const convert = async () => {
+    if (!files.length) return setMessage('पहले JPG या PNG images चुनें।')
+    setBusy(true)
+    try {
+      const pdf = await PDFDocument.create()
+      for (const file of files) {
+        const bytes = await file.arrayBuffer()
+        const image = file.type === 'image/png'
+          ? await pdf.embedPng(bytes)
+          : file.type === 'image/jpeg' || file.type === 'image/jpg'
+            ? await pdf.embedJpg(bytes)
+            : null
+        if (!image) continue
+        const maxW = 595, maxH = 842, margin = 24
+        const scale = Math.min((maxW-margin*2)/image.width,(maxH-margin*2)/image.height,1)
+        const width = image.width*scale
+        const height = image.height*scale
+        const page = pdf.addPage([maxW,maxH])
+        page.drawImage(image,{x:(maxW-width)/2,y:(maxH-height)/2,width,height})
+      }
+      if (!pdf.getPageCount()) throw new Error('कोई supported JPG या PNG image नहीं मिली।')
+      const bytes = await pdf.save()
+      downloadToolFile(new Blob([bytes],{type:'application/pdf'}),'images-converted.pdf')
+      setMessage(`${pdf.getPageCount()} image pages की PDF तैयार है।`)
+    } catch(e) {
+      setMessage('PDF नहीं बन पाई: ' + (e?.message || 'Image में समस्या।'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <div className="pct-tool"><h2>Images to PDF Converter</h2><div className="pct-card">
+    <p>एक या अधिक JPG/PNG images चुनें। हर image एक PDF page बनेगी।</p>
+    <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple onChange={e=>{setFiles(Array.from(e.target.files || []));setMessage('')}}/>
+    {files.map((f,i)=><p key={i}>{i+1}. {f.name}</p>)}
+    <button className="pct-button" disabled={busy || !files.length} onClick={convert}>{busy ? 'Creating PDF...' : 'Create PDF'}</button>
+    {message && <p className="pct-result">{message}</p>}
+  </div></div>
+}
+
+function loadPhoto(file) {
+  return new Promise((resolve,reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      resolve(img)
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('Image load नहीं हुई।'))
+    }
+    img.src = url
+  })
+}
+
+function canvasBlob(canvas,type,quality=0.9) {
+  return new Promise((resolve,reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image export नहीं हो पाया।')),type,quality)
+  })
+}
+
+function PhotoResizeTool() {
+  const [file,setFile] = useState(null)
+  const [width,setWidth] = useState('800')
+  const [height,setHeight] = useState('600')
+  const [busy,setBusy] = useState(false)
+  const [message,setMessage] = useState('')
+  const resize = async () => {
+    if (!file) return setMessage('पहले image चुनें।')
+    const w = Number(width), h = Number(height)
+    if (!w || !h || w < 1 || h < 1 || w > 10000 || h > 10000)
+      return setMessage('Width और height 1 से 10000 pixels के बीच रखें।')
+    setBusy(true)
+    try {
+      const img = await loadPhoto(file)
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      canvas.getContext('2d').drawImage(img,0,0,w,h)
+      const blob = await canvasBlob(canvas,'image/png')
+      downloadToolFile(blob,'resized-image.png')
+      setMessage(`Image resize हो गई: ${w} × ${h} pixels`)
+    } catch(e) {
+      setMessage(e?.message || 'Resize नहीं हो पाया।')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <div className="pct-tool"><h2>Resize an Image</h2><div className="pct-card">
+    <p>Image चुनें और नया pixel size डालें।</p>
+    <input type="file" accept="image/*" onChange={e=>{setFile(e.target.files?.[0] || null);setMessage('')}}/>
+    {file && <p>{file.name}</p>}
+    <Field label="New width (pixels)" type="number" value={width} onChange={setWidth}/>
+    <Field label="New height (pixels)" type="number" value={height} onChange={setHeight}/>
+    <button className="pct-button" disabled={busy || !file} onClick={resize}>{busy ? 'Resizing...' : 'Resize and Download'}</button>
+    {message && <p className="pct-result">{message}</p>}
+    <small>इससे image का aspect ratio अपने-आप सुरक्षित नहीं रहता। जरूरत के अनुसार width और height चुनें।</small>
+  </div></div>
+}
+
+function PhotoCompressTool() {
+  const [file,setFile] = useState(null)
+  const [quality,setQuality] = useState('0.7')
+  const [busy,setBusy] = useState(false)
+  const [message,setMessage] = useState('')
+  const compress = async () => {
+    if (!file) return setMessage('पहले image चुनें।')
+    setBusy(true)
+    try {
+      const output = await imageCompression(file,{
+        maxSizeMB: 0.5,
+        maxWidthOrHeight: 1920,
+        useWebWorker: true,
+        initialQuality: Number(quality)
+      })
+      const ext = output.type === 'image/png' ? '.png' : '.jpg'
+      downloadToolFile(output,'compressed-image'+ext)
+      const change = file.size ? ((file.size-output.size)/file.size*100).toFixed(1) : '0'
+      setMessage(`Original: ${(file.size/1024).toFixed(1)} KB | Compressed: ${(output.size/1024).toFixed(1)} KB | Size reduction: ${change}%`)
+    } catch(e) {
+      setMessage('Compression नहीं हो पाई: ' + (e?.message || 'Image में समस्या।'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <div className="pct-tool"><h2>Compress an Image</h2><div className="pct-card">
+    <p>Image चुनें। यह tool image को locally compress करेगा।</p>
+    <input type="file" accept="image/*" onChange={e=>{setFile(e.target.files?.[0] || null);setMessage('')}}/>
+    {file && <p>{file.name} — {(file.size/1024).toFixed(1)} KB</p>}
+    <label>Quality
+      <select value={quality} onChange={e=>setQuality(e.target.value)}>
+        <option value="0.9">High</option>
+        <option value="0.7">Balanced</option>
+        <option value="0.5">Smaller file</option>
+      </select>
+    </label>
+    <button className="pct-button" disabled={busy || !file} onClick={compress}>{busy ? 'Compressing...' : 'Compress and Download'}</button>
+    {message && <p className="pct-result">{message}</p>}
+    <small>कुछ image formats और बहुत छोटी files में size कम नहीं भी हो सकता।</small>
+  </div></div>
+}
+
+function ManualBackgroundTool() {
+  const [file,setFile] = useState(null)
+  const [color,setColor] = useState('#ffffff')
+  const [tolerance,setTolerance] = useState(45)
+  const [busy,setBusy] = useState(false)
+  const [message,setMessage] = useState('')
+  const remove = async () => {
+    if (!file) return setMessage('पहले image चुनें।')
+    setBusy(true)
+    try {
+      const img = await loadPhoto(file)
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalWidth
+      canvas.height = img.naturalHeight
+      const ctx = canvas.getContext('2d',{willReadFrequently:true})
+      ctx.drawImage(img,0,0)
+      const frame = ctx.getImageData(0,0,canvas.width,canvas.height)
+      const data = frame.data
+      const hex = color.replace('#','')
+      const target = [0,2,4].map(i=>parseInt(hex.slice(i,i+2),16))
+      for (let i=0;i<data.length;i+=4) {
+        const dr=data[i]-target[0], dg=data[i+1]-target[1], db=data[i+2]-target[2]
+        const distance=Math.sqrt(dr*dr+dg*dg+db*db)
+        if (distance <= Number(tolerance)*Math.sqrt(3)) data[i+3]=0
+      }
+      ctx.putImageData(frame,0,0)
+      const blob = await canvasBlob(canvas,'image/png')
+      downloadToolFile(blob,'background-removed.png')
+      setMessage('Matching background colour हटाने की कोशिश पूरी हुई।')
+    } catch(e) {
+      setMessage(e?.message || 'Background process नहीं हो पाया।')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <div className="pct-tool"><h2>Remove an Image Background</h2><div className="pct-card">
+    <p>ऐसी image चुनें जिसका background एक जैसा हो। जिस रंग को हटाना है उसे चुनें।</p>
+    <input type="file" accept="image/*" onChange={e=>{setFile(e.target.files?.[0] || null);setMessage('')}}/>
+    {file && <p>{file.name}</p>}
+    <label>Background colour <input type="color" value={color} onChange={e=>setColor(e.target.value)}/></label>
+    <label>Colour tolerance: {tolerance}
+      <input type="range" min="5" max="120" value={tolerance} onChange={e=>setTolerance(Number(e.target.value))}/>
+    </label>
+    <button className="pct-button" disabled={busy || !file} onClick={remove}>{busy ? 'Processing...' : 'Remove Colour and Download PNG'}</button>
+    {message && <p className="pct-result">{message}</p>}
+    <small>यह manual colour removal है। बाल, किनारे और mixed-colour backgrounds पर परिणाम सही न भी हो।</small>
+  </div></div>
+}
+
+function ImageFormatTool() {
+  const [file,setFile] = useState(null)
+  const [format,setFormat] = useState('image/jpeg')
+  const [busy,setBusy] = useState(false)
+  const [message,setMessage] = useState('')
+  const convert = async () => {
+    if (!file) return setMessage('पहले image चुनें।')
+    setBusy(true)
+    try {
+      const img = await loadPhoto(file)
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalWidth
+      canvas.height = img.naturalHeight
+      const ctx = canvas.getContext('2d')
+      if (format === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(0,0,canvas.width,canvas.height)
+      }
+      ctx.drawImage(img,0,0)
+      const blob = await canvasBlob(canvas,format,0.92)
+      const ext = format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg'
+      downloadToolFile(blob,`converted-image.${ext}`)
+      setMessage(`Image ${ext.toUpperCase()} format में convert हो गई।`)
+    } catch(e) {
+      setMessage(e?.message || 'Format conversion नहीं हो पाया।')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <div className="pct-tool"><h2>Convert Image Formats</h2><div className="pct-card">
+    <p>Image चुनें और output format select करें।</p>
+    <input type="file" accept="image/*" onChange={e=>{setFile(e.target.files?.[0] || null);setMessage('')}}/>
+    {file && <p>{file.name}</p>}
+    <label>Output format
+      <select value={format} onChange={e=>setFormat(e.target.value)}>
+        <option value="image/jpeg">JPG</option>
+        <option value="image/png">PNG</option>
+        <option value="image/webp">WEBP</option>
+      </select>
+    </label>
+    <button className="pct-button" disabled={busy || !file} onClick={convert}>{busy ? 'Converting...' : 'Convert and Download'}</button>
+    {message && <p className="pct-result">{message}</p>}
+    <small>JPG में convert करने पर transparent background सफेद हो जाएगा।</small>
+  </div></div>
+}
 export default function ToolEngine({ slug }) {
   const [income, setIncome] = useState('')
   const [expenses, setExpenses] = useState('')
@@ -263,6 +1063,55 @@ export default function ToolEngine({ slug }) {
     'choose-a-useful-gift': write('Gift selection planner', 'Describe the recipient and gift ideas', 'Recipient interests:\nOccasion:\nBudget:\nUseful gift ideas:\nSize or compatibility:\nReturn options:', 'gift-planner.txt'),
     'check-product-buying-considerations': check('Product buying checklist', ['Confirm the exact model and specifications', 'Compare total price including delivery', 'Read warranty and return conditions', 'Check seller reputation and product authenticity', 'Review independent feedback and after-sales support'])
   }
+
+  Object.assign(guidedTools, {
+    'check-phone-storage': <MobileStorageChecker />,
+    'troubleshoot-battery-drain': <MobileBatteryChecker />,
+    'fix-mobile-internet': <MobileInternetHelper />,
+    'find-phone-settings': <PhoneSettingsFinder />
+  })
+
+  Object.assign(guidedTools, {
+    'fix-an-app-that-keeps-crashing': <AppCrashHelper />,
+    'find-software-alternatives': <SoftwareCompareTool />,
+    'understand-app-permissions': <AppPermissionChecker />,
+    'update-software-safely': <SafeUpdatePlanner />
+  })
+
+  Object.assign(guidedTools, {
+    'troubleshoot-a-slow-computer': <SlowComputerHelper />,
+    'check-computer-storage': <ComputerStorageHelper />,
+    'fix-keyboard-or-mouse-issues': <KeyboardMouseHelper />,
+    'find-pc-maintenance-steps': <PCMaintenancePlanner />
+  })
+
+  Object.assign(guidedTools, {
+    'troubleshoot-wi-fi-connection': <WifiTroubleshooter />,
+    'check-internet-speed': <InternetSpeedHelper />,
+    'understand-dns-settings': <DNSSettingsGuide />,
+    'fix-network-problems': <NetworkProblemSolver />
+  })
+
+  Object.assign(guidedTools, {
+    'plan-a-new-website': <WebsitePlanningTool />,
+    'compare-domain-and-hosting-options': <DomainHostingComparator />,
+    'troubleshoot-website-errors': <WebsiteErrorHelper />,
+    'learn-website-seo-basics': <WebsiteSEOPlanner />
+  })
+
+  Object.assign(guidedTools, {
+    'convert-pdf-to-word': <PDFToWordTool />,
+    'merge-pdf-files': <MergePDFTool />,
+    'compress-a-pdf': <CompressPDFTool />,
+    'convert-images-to-pdf': <ImagesToPDFTool />
+  })
+
+  Object.assign(guidedTools, {
+    'resize-an-image': <PhotoResizeTool />,
+    'compress-an-image': <PhotoCompressTool />,
+    'remove-an-image-background': <ManualBackgroundTool />,
+    'convert-image-formats': <ImageFormatTool />
+  })
 
   return tools[slug] || guidedTools[slug] || <div className="pct-tool"><h2>{slug.replaceAll('-', ' ')}</h2><div className="pct-card"><p>This topic guide is available below. Follow the steps and use trusted official resources. A dedicated interactive feature for this task is not yet available.</p></div></div>
 }

@@ -56,6 +56,32 @@ const categoryTools = {
 }
 
 
+function getToolIcon(tool) {
+  const name = tool.toLowerCase()
+  const rules = [
+    [/pdf|\bword\b|document|file/, '📄'],
+    [/image|photo|picture|colour|color|logo|design/, '🎨'],
+    [/video|audio|media/, '🎬'],
+    [/password|security|privacy|scam|login|account|permission/, '🔐'],
+    [/wifi|internet|network|dns/, '🌐'],
+    [/phone|mobile|battery/, '📱'],
+    [/computer|keyboard|pc|laptop|code|program|debug|html/, '💻'],
+    [/study|revision|math|learning|timetable/, '📚'],
+    [/resume|cover letter|interview|work from home|job/, '💼'],
+    [/invoice|profit|business|freelance|website|domain|hosting/, '📊'],
+    [/caption|content|hashtag|social|profile|marketing/, '📣'],
+    [/emi|percentage|currency|payment|budget|expense|travel cost/, '💰'],
+    [/trip|travel|booking|transport|holiday/, '✈️'],
+    [/fitness|activity|health|wellness|routine/, '❤️'],
+    [/shopping|product|buying|gift/, '🛍️'],
+    [/task|daily|household|home/, '🏠'],
+    [/\bai\b|automate/, '🤖']
+  ]
+
+  const match = rules.find(([pattern]) => pattern.test(name))
+  return match ? match[1] : '🧰'
+}
+
 function EmiCalculator() {
   const [amount, setAmount] = useState('500000')
   const [rate, setRate] = useState('10')
@@ -363,7 +389,7 @@ function App() {
                     }
                   }}
                 >
-                  <span className="category-icon">⚙️</span>
+                  <span className="category-icon tool-visual-icon" aria-hidden="true">{getToolIcon(tool)}</span>
                   <span className="category-name">{tool}</span>
                   <span className="category-description">Find help and available solutions</span>
                   <span className="category-arrow">↗</span>
@@ -383,7 +409,7 @@ function App() {
               <h2>What do you need help with?</h2>
               <p>Explore different areas and find the right direction.</p>
             </div>
-            <span className="category-count">12 starting areas</span>
+            <span className="category-count">{categories.length} starting areas</span>
           </div>
 
           <div className="category-grid">

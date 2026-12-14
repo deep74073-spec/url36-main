@@ -719,3 +719,17 @@
     padding: 17px;
   }
 }
+
+
+/* Task-specific visual tiles for individual tool cards */
+.tool-visual-icon {
+  width: 44px;
+  height: 44px;
+  display: inline-grid;
+  place-items: center;
+  margin-bottom: 14px;
+  border: 1px solid rgba(142,159,255,.22);
+  border-radius: 12px;
+  background: linear-gradient(145deg,rgba(83,125,255,.18),rgba(121,87,237,.12));
+  font-size: 24px;
+}
