@@ -49,6 +49,37 @@ const pages = {
     intro: 'हरियाणा राज्य की सरकारी नौकरियों और भर्ती परीक्षाओं की जानकारी।',
     sections: [['Haryana Recruitment Updates', 'हरियाणा की भर्तियों के लिए संबंधित विभाग और भर्ती बोर्ड की आधिकारिक वेबसाइट देखें।']]
   },
+  '/up-jobs': {
+    title: 'Uttar Pradesh Government Jobs',
+    intro: 'उत्तर प्रदेश राज्य की सरकारी नौकरियों और भर्ती परीक्षाओं की जानकारी।',
+    sections: [['उत्तर प्रदेश Recruitment Updates', 'उत्तर प्रदेश की भर्तियों, योग्यता, आवेदन तिथि और फीस की पुष्टि संबंधित विभाग की आधिकारिक अधिसूचना से करें।']]
+  },
+  '/rajasthan-jobs': {
+    title: 'Rajasthan Government Jobs',
+    intro: 'राजस्थान राज्य की सरकारी नौकरियों और भर्ती परीक्षाओं की जानकारी।',
+    sections: [['राजस्थान Recruitment Updates', 'राजस्थान की भर्तियों, योग्यता, आवेदन तिथि और फीस की पुष्टि संबंधित विभाग की आधिकारिक अधिसूचना से करें।']]
+  },
+  '/delhi-jobs': {
+    title: 'Delhi Government Jobs',
+    intro: 'दिल्ली राज्य की सरकारी नौकरियों और भर्ती परीक्षाओं की जानकारी।',
+    sections: [['दिल्ली Recruitment Updates', 'दिल्ली की भर्तियों, योग्यता, आवेदन तिथि और फीस की पुष्टि संबंधित विभाग की आधिकारिक अधिसूचना से करें।']]
+  },
+  '/bihar-jobs': {
+    title: 'Bihar Government Jobs',
+    intro: 'बिहार राज्य की सरकारी नौकरियों और भर्ती परीक्षाओं की जानकारी।',
+    sections: [['बिहार Recruitment Updates', 'बिहार की भर्तियों, योग्यता, आवेदन तिथि और फीस की पुष्टि संबंधित विभाग की आधिकारिक अधिसूचना से करें।']]
+  },
+  '/mp-jobs': {
+    title: 'Madhya Pradesh Government Jobs',
+    intro: 'मध्य प्रदेश राज्य की सरकारी नौकरियों और भर्ती परीक्षाओं की जानकारी।',
+    sections: [['मध्य प्रदेश Recruitment Updates', 'मध्य प्रदेश की भर्तियों, योग्यता, आवेदन तिथि और फीस की पुष्टि संबंधित विभाग की आधिकारिक अधिसूचना से करें।']]
+  },
+  '/all-india-jobs': {
+    title: 'All India Government Jobs',
+    intro: 'ऑल इंडिया राज्य की सरकारी नौकरियों और भर्ती परीक्षाओं की जानकारी।',
+    sections: [['ऑल इंडिया Recruitment Updates', 'ऑल इंडिया की भर्तियों, योग्यता, आवेदन तिथि और फीस की पुष्टि संबंधित विभाग की आधिकारिक अधिसूचना से करें।']]
+  },
+
   '/about-us': {
     title: 'About URL36',
     intro: 'URL36 एक स्वतंत्र निजी सूचना पोर्टल है।',
@@ -88,7 +119,13 @@ const nav = [
   ['Answer Key', '/answer-key/'],
   ['Admissions', '/admissions/'],
   ['Syllabus', '/syllabus/'],
-  ['Haryana Jobs', '/haryana-jobs/']
+  ['Haryana Jobs', '/haryana-jobs/'],
+  ['Uttar Pradesh Jobs', '/up-jobs/'],
+  ['Rajasthan Jobs', '/rajasthan-jobs/'],
+  ['Delhi Jobs', '/delhi-jobs/'],
+  ['Bihar Jobs', '/bihar-jobs/'],
+  ['Madhya Pradesh Jobs', '/mp-jobs/'],
+  ['All India Jobs', '/all-india-jobs/']
 ]
 
 const quickLinks = [
@@ -98,7 +135,13 @@ const quickLinks = [
   ['Answer Key', '/answer-key/'],
   ['Admissions', '/admissions/'],
   ['Syllabus', '/syllabus/'],
-  ['Haryana Jobs', '/haryana-jobs/']
+  ['Haryana Jobs', '/haryana-jobs/'],
+  ['Uttar Pradesh Jobs', '/up-jobs/'],
+  ['Rajasthan Jobs', '/rajasthan-jobs/'],
+  ['Delhi Jobs', '/delhi-jobs/'],
+  ['Bihar Jobs', '/bihar-jobs/'],
+  ['Madhya Pradesh Jobs', '/mp-jobs/'],
+  ['All India Jobs', '/all-india-jobs/']
 ]
 
 function AdSpace() {
@@ -168,7 +211,13 @@ function App() {
               {quickLinks.map(([label, url]) => <a key={url} href={url}>{label}</a>)}
               <h2>State-wise Jobs</h2>
               <a href="/haryana-jobs/">Haryana Jobs</a>
-              <p className="small-note">अन्य राज्यों की जानकारी सत्यापन के बाद जोड़ी जाएगी।</p>
+              <a href="/up-jobs/">Uttar Pradesh Jobs</a>
+              <a href="/rajasthan-jobs/">Rajasthan Jobs</a>
+              <a href="/delhi-jobs/">Delhi Jobs</a>
+              <a href="/bihar-jobs/">Bihar Jobs</a>
+              <a href="/mp-jobs/">Madhya Pradesh Jobs</a>
+              <a href="/all-india-jobs/">All India Jobs</a>
+              <p className="small-note">भर्ती की जानकारी आधिकारिक नोटिफिकेशन से सत्यापित करें।</p>
             </aside>
           </div>
         ) : (
