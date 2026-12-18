@@ -1,24 +1,32 @@
 import { resolve } from 'node:path'
-import { globSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-const toolPages = Object.fromEntries(
-  globSync('tools/*/index.html').map(file => [
-    file.replace(/^tools\//, '').replace(/\/index\.html$/, ''),
-    resolve(process.cwd(), file)
+const pages = [
+  'index',
+  'latest-jobs',
+  'results',
+  'admit-card',
+  'answer-key',
+  'admissions',
+  'syllabus',
+  'haryana-jobs',
+  'about-us',
+  'contact-us',
+  'privacy-policy',
+  'disclaimer'
+]
+
+const input = Object.fromEntries(
+  pages.map(page => [
+    page,
+    resolve(process.cwd(), page === 'index' ? 'index.html' : `${page}/index.html`)
   ])
 )
 
 export default defineConfig({
   plugins: [react()],
   build: {
-    rollupOptions: {
-      input: {
-        main: resolve(process.cwd(), 'index.html'),
-        emiCalculator: resolve(process.cwd(), 'tools/emi-calculator/index.html'),
-        ...toolPages
-      }
-    }
+    rollupOptions: { input }
   }
 })

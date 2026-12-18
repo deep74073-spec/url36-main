@@ -1,478 +1,210 @@
 import { useState } from 'react'
 import './App.css'
-import catalog from './toolCatalog.json'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+const pages = {
+  '/': {
+    title: 'सरकारी नौकरी और परीक्षा अपडेट',
+    intro: 'भारत में सरकारी नौकरी, भर्ती, परीक्षा परिणाम और एडमिट कार्ड की जानकारी एक जगह।',
+    sections: [
+      ['Latest Government Jobs', 'नई सरकारी भर्तियों की जानकारी'],
+      ['Results', 'सरकारी परीक्षाओं के परिणाम'],
+      ['Admit Cards', 'आगामी परीक्षाओं के प्रवेश पत्र'],
+      ['Answer Keys', 'परीक्षाओं की उत्तर कुंजी'],
+      ['Admissions', 'कॉलेज और विश्वविद्यालय प्रवेश'],
+      ['Syllabus & Exam Calendar', 'पाठ्यक्रम और परीक्षा कार्यक्रम']
+    ]
+  },
+  '/latest-jobs': {
+    title: 'Latest Government Jobs',
+    intro: 'भारत में केंद्र और राज्य सरकार की नई भर्तियों की जानकारी।',
+    sections: [['नई सरकारी भर्तियां', 'भर्ती की आधिकारिक अधिसूचना, योग्यता, आवेदन तिथि और फीस हमेशा संबंधित विभाग की वेबसाइट पर जाँचें।']]
+  },
+  '/results': {
+    title: 'Government Exam Results',
+    intro: 'सरकारी भर्ती परीक्षाओं के रिजल्ट और चयन सूची से जुड़ी जानकारी।',
+    sections: [['Latest Results', 'रिजल्ट और मेरिट लिस्ट के लिए संबंधित परीक्षा बोर्ड की आधिकारिक वेबसाइट देखें।']]
+  },
+  '/admit-card': {
+    title: 'Admit Card',
+    intro: 'सरकारी भर्ती और प्रतियोगी परीक्षाओं के एडमिट कार्ड की जानकारी।',
+    sections: [['Latest Admit Cards', 'प्रवेश पत्र जारी होने की पुष्टि आधिकारिक परीक्षा पोर्टल से करें।']]
+  },
+  '/answer-key': {
+    title: 'Answer Key',
+    intro: 'सरकारी परीक्षाओं की उत्तर कुंजी और आपत्ति प्रक्रिया की जानकारी।',
+    sections: [['Latest Answer Keys', 'उत्तर कुंजी और आपत्ति की अंतिम तारीख आधिकारिक नोटिस से जाँचें।']]
+  },
+  '/admissions': {
+    title: 'Admissions',
+    intro: 'कॉलेज, विश्वविद्यालय और विभिन्न शैक्षणिक पाठ्यक्रमों में प्रवेश की जानकारी।',
+    sections: [['Admission Updates', 'प्रवेश प्रक्रिया, योग्यता और फीस की पुष्टि संबंधित संस्थान से करें।']]
+  },
+  '/syllabus': {
+    title: 'Syllabus & Exam Calendar',
+    intro: 'सरकारी परीक्षाओं के सिलेबस, परीक्षा पैटर्न और परीक्षा कार्यक्रम।',
+    sections: [['Exam Syllabus', 'सही और नवीनतम पाठ्यक्रम के लिए आधिकारिक परीक्षा अधिसूचना देखें।']]
+  },
+  '/haryana-jobs': {
+    title: 'Haryana Government Jobs',
+    intro: 'हरियाणा राज्य की सरकारी नौकरियों और भर्ती परीक्षाओं की जानकारी।',
+    sections: [['Haryana Recruitment Updates', 'हरियाणा की भर्तियों के लिए संबंधित विभाग और भर्ती बोर्ड की आधिकारिक वेबसाइट देखें।']]
+  },
+  '/about-us': {
+    title: 'About URL36',
+    intro: 'URL36 एक स्वतंत्र निजी सूचना पोर्टल है।',
+    sections: [['हमारा उद्देश्य', 'हमारा उद्देश्य सरकारी नौकरी, परीक्षा, रिजल्ट, एडमिट कार्ड और शिक्षा से जुड़ी जानकारी सरल भाषा में पाठकों तक पहुँचाना है।'], ['महत्वपूर्ण जानकारी', 'URL36 किसी सरकारी विभाग या सरकारी संस्था की आधिकारिक वेबसाइट नहीं है।']]
+  },
+  '/contact-us': {
+    title: 'Contact Us',
+    intro: 'वेबसाइट से जुड़ी जानकारी, सुझाव या सुधार के लिए संपर्क करें।',
+    sections: [['संपर्क जानकारी', 'हमारी आधिकारिक संपर्क ईमेल जानकारी शीघ्र अपडेट की जाएगी। फिलहाल किसी अनजान व्यक्ति को निजी दस्तावेज या भुगतान न भेजें।']]
+  },
+  '/privacy-policy': {
+    title: 'Privacy Policy',
+    intro: 'URL36 पर आपकी गोपनीयता हमारे लिए महत्वपूर्ण है।',
+    sections: [
+      ['जानकारी', 'वेबसाइट उपयोग के दौरान ब्राउज़र और सर्वर सामान्य तकनीकी जानकारी प्राप्त कर सकते हैं।'],
+      ['Cookies और विज्ञापन', 'यदि Google AdSense या अन्य विज्ञापन सेवाएँ विज्ञापन दिखाती हैं, तो वे कुकीज़ या समान तकनीकों का उपयोग कर सकती हैं।'],
+      ['Third-party websites', 'हमारी वेबसाइट पर बाहरी वेबसाइटों के लिंक हो सकते हैं। उनकी गोपनीयता नीतियों और शर्तों के लिए संबंधित वेबसाइट देखें।'],
+      ['Policy updates', 'इस नीति में समय-समय पर बदलाव किए जा सकते हैं।']
+    ]
+  },
+  '/disclaimer': {
+    title: 'Disclaimer',
+    intro: 'URL36 एक स्वतंत्र और गैर-सरकारी सूचना पोर्टल है।',
+    sections: [
+      ['सरकारी संबंध', 'URL36 किसी केंद्र या राज्य सरकार, सरकारी विभाग, भर्ती बोर्ड या परीक्षा संस्था से संबद्ध नहीं है।'],
+      ['जानकारी की पुष्टि', 'हम जानकारी को सही रखने का प्रयास करते हैं, लेकिन तारीख, योग्यता, फीस, रिक्तियों और परिणाम की पुष्टि हमेशा आधिकारिक अधिसूचना से करें।'],
+      ['बाहरी लिंक', 'बाहरी वेबसाइटों पर उपलब्ध सामग्री और सेवाओं की जिम्मेदारी संबंधित वेबसाइट की है।']
+    ]
+  }
+}
 
-const categories = [
-  { icon: '📱', name: 'Mobile & Smartphones', desc: 'Phones, settings and mobile help' },
-  { icon: '🧩', name: 'Apps & Software', desc: 'Apps, programs and software help' },
-  { icon: '💻', name: 'Computers & Laptops', desc: 'PC, laptop and operating systems' },
-  { icon: '🌐', name: 'Internet & Networks', desc: 'Wi-Fi, connectivity and networking' },
-  { icon: '🖥️', name: 'Websites & Hosting', desc: 'Websites, domains and hosting' },
-  { icon: '📁', name: 'Files & Documents', desc: 'PDF, documents and file formats' },
-  { icon: '📸', name: 'Photos & Images', desc: 'Image editing and conversion' },
-  { icon: '🎬', name: 'Video & Audio', desc: 'Video, sound and media tools' },
-  { icon: '🔐', name: 'Accounts & Login', desc: 'Sign-in and account assistance' },
-  { icon: '🛡️', name: 'Privacy & Security', desc: 'Online safety and privacy' },
-  { icon: '🤖', name: 'AI & Automation', desc: 'AI tools and automation' },
-  { icon: '⌨️', name: 'Programming & Development', desc: 'Code, websites and development' },
-  { icon: '🎓', name: 'Education & Learning', desc: 'Study, learning and productivity' },
-  { icon: '💼', name: 'Career & Employment', desc: 'Jobs, CVs and career skills' },
-  { icon: '🏢', name: 'Business & Freelancing', desc: 'Business and independent work' },
-  { icon: '📣', name: 'Marketing & Social Media', desc: 'Social platforms and promotion' },
-  { icon: '🎨', name: 'Design & Creativity', desc: 'Graphics and creative projects' },
-  { icon: '💳', name: 'Finance & Payments', desc: 'Money, payments and calculations' },
-  { icon: '🏠', name: 'Home & Everyday Life', desc: 'Practical daily-life help' },
-  { icon: '✈️', name: 'Travel & Transportation', desc: 'Travel planning and transport' },
-  { icon: '❤️', name: 'Health & Fitness', desc: 'General wellness and fitness tools' },
-  { icon: '🛍️', name: 'Shopping & Products', desc: 'Shopping help and product research' },
+const nav = [
+  ['Home', '/'],
+  ['Latest Jobs', '/latest-jobs/'],
+  ['Results', '/results/'],
+  ['Admit Card', '/admit-card/'],
+  ['Answer Key', '/answer-key/'],
+  ['Admissions', '/admissions/'],
+  ['Syllabus', '/syllabus/'],
+  ['Haryana Jobs', '/haryana-jobs/']
 ]
 
+const quickLinks = [
+  ['Latest Jobs', '/latest-jobs/'],
+  ['Results', '/results/'],
+  ['Admit Card', '/admit-card/'],
+  ['Answer Key', '/answer-key/'],
+  ['Admissions', '/admissions/'],
+  ['Syllabus', '/syllabus/'],
+  ['Haryana Jobs', '/haryana-jobs/']
+]
 
-const categoryTools = {
-  'Mobile & Smartphones': ['Check phone storage', 'Troubleshoot battery drain', 'Fix mobile internet', 'Find phone settings'],
-  'Apps & Software': ['Fix an app that keeps crashing', 'Find software alternatives', 'Understand app permissions', 'Update software safely'],
-  'Computers & Laptops': ['Troubleshoot a slow computer', 'Check computer storage', 'Fix keyboard or mouse issues', 'Find PC maintenance steps'],
-  'Internet & Networks': ['Troubleshoot Wi-Fi connection', 'Check internet speed', 'Understand DNS settings', 'Fix network problems'],
-  'Websites & Hosting': ['Plan a new website', 'Compare domain and hosting options', 'Troubleshoot website errors', 'Learn website SEO basics'],
-  'Files & Documents': ['Convert PDF to Word', 'Merge PDF files', 'Compress a PDF', 'Convert images to PDF'],
-  'Photos & Images': ['Resize an image', 'Compress an image', 'Remove an image background', 'Convert image formats'],
-  'Video & Audio': ['Compress a video', 'Convert audio formats', 'Extract audio from video', 'Troubleshoot media playback'],
-  'Accounts & Login': ['Troubleshoot login problems', 'Find account recovery steps', 'Secure an account', 'Manage app sign-in'],
-  'Privacy & Security': ['Check privacy settings', 'Create a strong password', 'Recognize online scams', 'Improve account security'],
-  'AI & Automation': ['Find an AI writing tool', 'Explore AI image tools', 'Automate repetitive tasks', 'Learn how to use AI safely'],
-  'Programming & Development': ['Format code', 'Debug a programming error', 'Learn HTML and CSS', 'Plan an application'],
-  'Education & Learning': ['Make a study timetable', 'Create revision notes', 'Solve a maths problem', 'Find learning resources'],
-  'Career & Employment': ['Create a resume', 'Write a cover letter', 'Prepare for an interview', 'Find work-from-home guidance'],
-  'Business & Freelancing': ['Create an invoice', 'Calculate business profit', 'Plan freelance services', 'Build a business website'],
-  'Marketing & Social Media': ['Generate social media captions', 'Plan content ideas', 'Understand hashtags', 'Improve a social profile'],
-  'Design & Creativity': ['Choose a colour palette', 'Plan a logo design', 'Find design resources', 'Create design briefs'],
-  'Finance & Payments': ['Calculate an EMI', 'Calculate percentages', 'Understand payment issues', 'Convert currencies'],
-  'Home & Everyday Life': ['Make a household budget', 'Plan daily tasks', 'Compare everyday options', 'Find practical how-to guides'],
-  'Travel & Transportation': ['Plan a trip checklist', 'Estimate travel expenses', 'Understand booking issues', 'Prepare travel documents'],
-  'Health & Fitness': ['Create a basic fitness plan', 'Track daily activity', 'Plan healthy routines', 'Find general wellness information'],
-  'Shopping & Products': ['Compare product features', 'Find buying guides', 'Choose a useful gift', 'Check product buying considerations'],
-}
-
-
-function getToolIcon(tool) {
-  const name = tool.toLowerCase()
-  const rules = [
-    [/pdf|\bword\b|document|file/, '📄'],
-    [/image|photo|picture|colour|color|logo|design/, '🎨'],
-    [/video|audio|media/, '🎬'],
-    [/password|security|privacy|scam|login|account|permission/, '🔐'],
-    [/wifi|internet|network|dns/, '🌐'],
-    [/phone|mobile|battery/, '📱'],
-    [/computer|keyboard|pc|laptop|code|program|debug|html/, '💻'],
-    [/study|revision|math|learning|timetable/, '📚'],
-    [/resume|cover letter|interview|work from home|job/, '💼'],
-    [/invoice|profit|business|freelance|website|domain|hosting/, '📊'],
-    [/caption|content|hashtag|social|profile|marketing/, '📣'],
-    [/emi|percentage|currency|payment|budget|expense|travel cost/, '💰'],
-    [/trip|travel|booking|transport|holiday/, '✈️'],
-    [/fitness|activity|health|wellness|routine/, '❤️'],
-    [/shopping|product|buying|gift/, '🛍️'],
-    [/task|daily|household|home/, '🏠'],
-    [/\bai\b|automate/, '🤖']
-  ]
-
-  const match = rules.find(([pattern]) => pattern.test(name))
-  return match ? match[1] : '🧰'
-}
-
-function EmiCalculator() {
-  const [amount, setAmount] = useState('500000')
-  const [rate, setRate] = useState('10')
-  const [years, setYears] = useState('5')
-
-  const principal = Math.max(0, Number(amount) || 0)
-  const monthlyRate = Math.max(0, Number(rate) || 0) / 1200
-  const months = Math.max(0, Number(years) || 0) * 12
-
-  const emi = months === 0
-    ? 0
-    : monthlyRate === 0
-      ? principal / months
-      : principal * monthlyRate * Math.pow(1 + monthlyRate, months) /
-        (Math.pow(1 + monthlyRate, months) - 1)
-
-  const totalPayment = emi * months
-  const totalInterest = totalPayment - principal
-  const money = value => new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0
-  }).format(Number.isFinite(value) ? value : 0)
-
-  return (
-    <div className="emi-calculator">
-      <h3>EMI Calculator</h3>
-      <p>Calculate your monthly loan installment and total interest.</p>
-
-      <label>Loan Amount (₹)</label>
-      <input type="number" min="0" value={amount}
-        onChange={e => setAmount(e.target.value)} />
-
-      <label>Annual Interest Rate (%)</label>
-      <input type="number" min="0" step="0.1" value={rate}
-        onChange={e => setRate(e.target.value)} />
-
-      <label>Loan Duration (Years)</label>
-      <input type="number" min="0" step="1" value={years}
-        onChange={e => setYears(e.target.value)} />
-
-      <div className="emi-results">
-        <div><span>Monthly EMI</span><strong>{money(emi)}</strong></div>
-        <div><span>Total Interest</span><strong>{money(totalInterest)}</strong></div>
-        <div><span>Total Payment</span><strong>{money(totalPayment)}</strong></div>
-      </div>
-      <small>Illustrative estimate. Actual EMI may vary with lender fees and loan terms.</small>
-    </div>
-  )
+function AdSpace() {
+  return <div className="ad-space">Advertisement</div>
 }
 
 function App() {
-  const [query, setQuery] = useState('')
-  const [language, setLanguage] = useState('English')
-  const [results, setResults] = useState([])
-  const [affiliateSearch, setAffiliateSearch] = useState(null)
-  const [searched, setSearched] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState(null)
-  const [activeTool, setActiveTool] = useState(null)
-
-  async function handleSearch(event) {
-    event.preventDefault()
-    const term = query.trim()
-    if (!term || loading) return
-
-    setLoading(true)
-    setError('')
-    setSearched(true)
-    setResults([])
-    setAffiliateSearch(null)
-
-    try {
-      const lang = language === 'हिंदी' ? 'hi' : 'en'
-      const response = await fetch(
-        `${API_URL}/api/search?q=${encodeURIComponent(term)}&lang=${lang}`
-      )
-      const data = await response.json()
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || 'Search failed. Please try again.')
-      }
-
-      setResults(data.results || [])
-      setAffiliateSearch(data.automatic_product_search || null)
-    } catch (err) {
-      setError(
-        err.message === 'Failed to fetch'
-          ? 'Search server is not running. Please start the URL36 API server.'
-          : err.message
-      )
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  function chooseCategory(name) {
-    setQuery(name)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  function resetSearch() {
-    setSearched(false)
-    setSelectedCategory(null)
-    setResults([])
-    setAffiliateSearch(null)
-    setError('')
-    setQuery('')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const page = pages[path] || pages['/']
+  const [language, setLanguage] = useState('hi')
 
   return (
     <div className="site">
-      <header className="header">
-        <a className="brand" href="/" onClick={resetSearch} aria-label="URL36 Home">
-          <span className="brand-mark">36</span>
-          <span>URL<span className="brand-light">36</span></span>
-        </a>
-
-        <nav className="nav">
-          <a href="#categories">Explore</a>
-          <a href="#how-it-works">How it works</a>
-          <a href="#about">About</a>
-        </nav>
-
-        <button
-          className="language-button"
-          onClick={() => setLanguage(language === 'English' ? 'हिंदी' : 'English')}
-        >
-          🌐 {language}
+      <div className="top-strip">
+        <span>URL36.com – Government Jobs & Exam Updates</span>
+        <button onClick={() => setLanguage(language === 'hi' ? 'en' : 'hi')}>
+          {language === 'hi' ? 'English' : 'हिन्दी'}
         </button>
+      </div>
+
+      <header className="header">
+        <a className="brand" href="/">
+          <span className="brand-name">URL36</span>
+          <span className="brand-sub">JOBS • RESULTS • ADMISSIONS</span>
+        </a>
+        <div className="header-note">सरकारी नौकरी और परीक्षा की जानकारी</div>
       </header>
 
-      <main>
-        <section className="hero">
-          <div className="hero-badge">
-            <span className="live-dot"></span>
-            ONE PLATFORM. ENDLESS SOLUTIONS.
-          </div>
+      <nav className="nav">
+        {nav.map(([label, url]) => (
+          <a key={url} href={url}>{label}</a>
+        ))}
+      </nav>
 
-          <h1>
-            Every problem has<br />
-            a <span>solution.</span>
-          </h1>
+      <main className="container">
+        <AdSpace />
 
-          <p className="hero-description">
-            Find answers, discover useful tools and solve everyday problems.
-            Whatever you need, start your search here.
-          </p>
+        <div className="breadcrumb">
+          <a href="/">Home</a> / {page.title}
+        </div>
 
-          <form className="search-box" onSubmit={handleSearch}>
-            <span className="search-icon">⌕</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Describe your problem or what you want to do..."
-              aria-label="Describe your problem"
-            />
-            <button type="submit" disabled={loading}>
-              {loading ? 'Searching...' : 'Search'} <span>→</span>
-            </button>
-          </form>
-
-          <div className="search-hints">
-            <span>Try:</span>
-            {['Convert PDF to Word', 'Fix Wi-Fi problem', 'Create a website'].map((item) => (
-              <button key={item} onClick={() => chooseCategory(item)}>{item}</button>
-            ))}
-          </div>
-
-          <div className="hero-note">
-            <span>🌍</span> For everyone, everywhere, in every language.
-          </div>
+        <section className="page-heading">
+          <h1>{language === 'hi' && path === '/' ? 'सरकारी नौकरी और परीक्षा अपडेट' : page.title}</h1>
+          <p>{page.intro}</p>
         </section>
 
-        {searched && (
-          <section className="results-section section" id="search-results">
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">URL36 SEARCH</span>
-                <h2>Search results</h2>
-                <p>Results for: <strong>{query}</strong></p>
-              </div>
-              <button className="back-button" onClick={resetSearch}>← New search</button>
-            </div>
-
-            {loading && <p className="search-message">Searching for solutions...</p>}
-
-            {error && <p className="search-error">{error}</p>}
-
-            {!loading && !error && results.length === 0 && (
-              <div className="no-results">
-                <h3>No matching solution found yet.</h3>
-                <p>Try another phrase or different keywords. URL36 is growing its solution library.</p>
-              </div>
-            )}
-
-            {!loading && !error && results.length === 0 && affiliateSearch && (
-              <div className="affiliate-card">
-                <div className="affiliate-icon">🛒</div>
-                <div className="affiliate-content">
-                  <span className="eyebrow">RELATED PRODUCT SEARCH</span>
-                  <h4>Products related to your search</h4>
-                  <p>
-                    Explore {affiliateSearch.search_query} on Amazon India.
-                  </p>
-                  <a
-                    className="affiliate-button"
-                    href={affiliateSearch.affiliate_url}
-                    target="_blank"
-                    rel="sponsored nofollow noopener noreferrer"
-                  >
-                    View products on Amazon <span>↗</span>
-                  </a>
-                </div>
-              </div>
-            )}
-
-            <div className="results-list">
-              {results.map((problem) => (
-                <article className="result-card" key={problem.id}>
-                  <span className="result-category">{problem.category || 'General'}</span>
-                  <h3>{problem.title}</h3>
-                  <p className="result-summary">{problem.summary}</p>
-
-                  {problem.solutions?.length > 0 && (
-                    <div className="solution-area">
-                      <h4>Solution</h4>
-                      {problem.solutions.map((solution, index) => (
-                        <div className="solution-item" key={index}>
-                          <h5>{solution.title}</h5>
-                          <p>{solution.content}</p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {problem.automatic_product_search && (
-                    <div className="affiliate-card">
-                      <div className="affiliate-icon">🛒</div>
-                      <div className="affiliate-content">
-                        <span className="eyebrow">RELATED PRODUCT SEARCH</span>
-                        <h4>Products that may help</h4>
-                        <p>
-                          Explore {problem.automatic_product_search.search_query}
-                          {' '}on Amazon India.
-                        </p>
-                        <a
-                          className="affiliate-button"
-                          href={problem.automatic_product_search.affiliate_url}
-                          target="_blank"
-                          rel="sponsored nofollow noopener noreferrer"
-                        >
-                          View products on Amazon <span>↗</span>
-                        </a>
-                      </div>
-                    </div>
-                  )}
+        {path === '/' ? (
+          <div className="home-grid">
+            <section className="main-content">
+              {page.sections.map(([title, description]) => (
+                <article className="info-card" key={title}>
+                  <h2>{title}</h2>
+                  <p>{description}</p>
+                  <a href={
+                    title === 'Latest Government Jobs' ? '/latest-jobs/' :
+                    title === 'Results' ? '/results/' :
+                    title === 'Admit Cards' ? '/admit-card/' :
+                    title === 'Answer Keys' ? '/answer-key/' :
+                    title === 'Admissions' ? '/admissions/' : '/syllabus/'
+                  }>View Details →</a>
                 </article>
               ))}
-            </div>
+            </section>
 
-            <p className="affiliate-disclosure">
-              Disclosure: URL36 may earn a commission from qualifying purchases made through affiliate links.
-            </p>
-          </section>
-        )}
-
-        {selectedCategory && (
-          <section className="category-detail section">
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">URL36 CATEGORY</span>
-                <h2>{selectedCategory}</h2>
-                <p>{categories.find(item => item.name === selectedCategory)?.desc}</p>
-              </div>
-              <button className="back-button" onClick={() => { setSelectedCategory(null); setActiveTool(null) }}>← All categories</button>
-            </div>
-            {activeTool === 'Calculate an EMI' && (
-              <div>
-                <button className="back-button" onClick={() => setActiveTool(null)}>← All Finance Tools</button>
-                <EmiCalculator />
+            <aside className="sidebar">
+              <h2>Important Links</h2>
+              {quickLinks.map(([label, url]) => <a key={url} href={url}>{label}</a>)}
+              <h2>State-wise Jobs</h2>
+              <a href="/haryana-jobs/">Haryana Jobs</a>
+              <p className="small-note">अन्य राज्यों की जानकारी सत्यापन के बाद जोड़ी जाएगी।</p>
+            </aside>
+          </div>
+        ) : (
+          <section className="detail-content">
+            {page.sections.map(([title, description]) => (
+              <article className="info-card" key={title}>
+                <h2>{title}</h2>
+                <p>{description}</p>
+              </article>
+            ))}
+            {!['/about-us', '/contact-us', '/privacy-policy', '/disclaimer'].includes(path) && (
+              <div className="empty-state">
+                <h2>अभी कोई सत्यापित अपडेट उपलब्ध नहीं है</h2>
+                <p>नई जानकारी प्रकाशित होने पर यहाँ अपडेट किया जाएगा। आवेदन करने से पहले आधिकारिक विभागीय नोटिस अवश्य पढ़ें।</p>
               </div>
             )}
-            <h3>Tools, Services & Helpful Searches</h3>
-            <div className="category-grid">
-              {(categoryTools[selectedCategory] || []).map((tool) => (
-                <button
-                  className="category-card"
-                  key={tool}
-                  onClick={() => {
-                    if (tool === 'Calculate an EMI') {
-                      window.location.href = '/tools/emi-calculator/'
-                    } else {
-                      const page = catalog.find(item => item.title === tool)
-                      if (page) {
-                        window.location.href = page.url
-                      } else {
-                        setQuery(tool)
-                        setSelectedCategory(null)
-                        window.scrollTo({ top: 0, behavior: 'smooth' })
-                      }
-                    }
-                  }}
-                >
-                  <span className="category-icon tool-visual-icon" aria-hidden="true">{getToolIcon(tool)}</span>
-                  <span className="category-name">{tool}</span>
-                  <span className="category-description">Find help and available solutions</span>
-                  <span className="category-arrow">↗</span>
-                </button>
-              ))}
-            </div>
-            <p className="category-footnote">
-              Choose an item to open its dedicated URL36 guide and follow the practical steps.
-            </p>
           </section>
         )}
 
-        {!selectedCategory && <section className="categories section" id="categories">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">EXPLORE POSSIBILITIES</span>
-              <h2>What do you need help with?</h2>
-              <p>Explore different areas and find the right direction.</p>
-            </div>
-            <span className="category-count">{categories.length} starting areas</span>
-          </div>
+        <AdSpace />
 
-          <div className="category-grid">
-            {categories.map((category) => (
-              <button
-                className="category-card"
-                key={category.name}
-                onClick={() => setSelectedCategory(category.name)}
-              >
-                <span className="category-icon">{category.icon}</span>
-                <span className="category-name">{category.name}</span>
-                <span className="category-description">{category.desc}</span>
-                <span className="category-arrow">↗</span>
-              </button>
-            ))}
-          </div>
-          <p className="category-footnote">
-            These are starting areas, not limits. URL36 is designed to grow across topics and countries.
-          </p>
-        </section>}
-
-        <section className="how-section section" id="how-it-works">
-          <span className="eyebrow">SIMPLE BY DESIGN</span>
-          <h2>From problem to solution</h2>
-          <div className="steps">
-            <article className="step">
-              <span>01</span>
-              <h3>Describe</h3>
-              <p>Tell us what you need, in your own words.</p>
-            </article>
-            <article className="step">
-              <span>02</span>
-              <h3>Discover</h3>
-              <p>Find relevant tools, guides and possible solutions.</p>
-            </article>
-            <article className="step">
-              <span>03</span>
-              <h3>Solve</h3>
-              <p>Follow practical steps to move forward.</p>
-            </article>
-          </div>
-        </section>
-
-        <section className="about-section section" id="about">
-          <div>
-            <span className="eyebrow">THE URL36 VISION</span>
-            <h2>A world of solutions, in one place.</h2>
-          </div>
-          <p>
-            URL36 aims to make useful knowledge, practical tools and clear
-            solutions easier to discover—across languages, devices and
-            everyday challenges.
-          </p>
+        <section className="notice">
+          <strong>महत्वपूर्ण सूचना:</strong> URL36 एक निजी सूचना पोर्टल है, सरकारी वेबसाइट नहीं। किसी भी भर्ती, रिजल्ट या परीक्षा की जानकारी संबंधित आधिकारिक वेबसाइट से सत्यापित करें।
         </section>
       </main>
 
       <footer className="footer">
-        <a className="brand footer-brand" href="/" onClick={resetSearch}>
-          <span className="brand-mark">36</span>
-          <span>URL<span className="brand-light">36</span></span>
-        </a>
-        <p>Find it. Understand it. Solve it.</p>
-        <span>© {new Date().getFullYear()} URL36</span>
+        <div className="footer-brand">URL36.com</div>
+        <p>Government Jobs • Results • Admit Cards • Admissions</p>
+        <div className="footer-links">
+          <a href="/about-us/">About Us</a>
+          <a href="/contact-us/">Contact Us</a>
+          <a href="/privacy-policy/">Privacy Policy</a>
+          <a href="/disclaimer/">Disclaimer</a>
+        </div>
+        <p className="copyright">© 2026 URL36. All rights reserved.</p>
       </footer>
     </div>
   )
