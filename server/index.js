@@ -118,9 +118,12 @@ app.post(
 
       const originalName = path.parse(req.file.originalname).name;
       const title = String(req.body.title || originalName || 'New Meme').trim();
-      const caption = String(req.body.caption || '').trim();
-      const keywords = splitList(req.body.keywords);
-      const tags = splitList(req.body.tags);
+      const caption = `😂 ${title} - मजेदार हिंदी Meme और हँसी का तड़का!`;
+      const autoKeywords = splitList(
+        `${title},${caption}`.replace(/[.!?।😂-]/g, ',')
+      );
+      const allKeywords = [...new Set(autoKeywords)].slice(0, 50);
+      const tags = [...new Set(allKeywords)].slice(0, 20);
 
       const ext = {
         'image/jpeg': 'jpg',
@@ -144,11 +147,6 @@ app.post(
         .from(BUCKET)
         .getPublicUrl(filePath);
 
-      const autoKeywords = splitList(
-        `${title},${caption}`.replace(/[.!?।]/g, ',')
-      );
-
-      const allKeywords = [...new Set([...keywords, ...autoKeywords])].slice(0, 50);
       const slug = `${makeSlug(title)}-${Date.now().toString(36)}`;
 
       const { data, error } = await supabase

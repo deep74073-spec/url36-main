@@ -54,9 +54,6 @@ function App() {
     const form = new FormData();
     form.append('image', file);
     form.append('title', title);
-    form.append('caption', caption);
-    form.append('keywords', keywords);
-    form.append('tags', tags);
 
     try {
       const response = await fetch(`${API}/api/admin/memes`, {
@@ -133,32 +130,12 @@ function App() {
                 required
               />
 
-              <label>Meme का Title (Optional)</label>
+              <label>Meme का Title</label>
               <input
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 placeholder="जैसे: जब दोस्त उधार मांगे..."
-              />
-
-              <label>Caption (Optional)</label>
-              <textarea
-                value={caption}
-                onChange={e => setCaption(e.target.value)}
-                placeholder="Meme के बारे में लिखें..."
-              />
-
-              <label>Keywords (comma से अलग करें)</label>
-              <input
-                value={keywords}
-                onChange={e => setKeywords(e.target.value)}
-                placeholder="funny, sheru, hindi comedy"
-              />
-
-              <label>Tags (Optional)</label>
-              <input
-                value={tags}
-                onChange={e => setTags(e.target.value)}
-                placeholder="comedy, viral, animal meme"
+                required
               />
 
               <label>Meme Image</label>
