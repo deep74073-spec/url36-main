@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{font-family:Inter,Hind,sans-serif;color:#f8fafc;background:#0b1020;font-synthesis:none}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#0b1020}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit}
+.topbar{height:72px;padding:0 max(calc((100% - 1160px)/2),24px);display:flex;align-items:center;justify-content:space-between;background:#10182a;border-bottom:1px solid #263149;position:sticky;top:0;z-index:5}
+.brand{font-size:27px;font-weight:900;letter-spacing:-1.5px}.brand span{color:#fbbf24}
+nav{display:flex;gap:30px;color:#cbd5e1;font-size:14px}
+.admin-btn,.primary-btn{border:0;border-radius:10px;background:#fbbf24;color:#171717;font-weight:800;padding:12px 19px;cursor:pointer}
+.hero{max-width:1160px;margin:auto;padding:100px 24px 90px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#26375c55,transparent 65%)}
+.hero-tag,.section-title small,.panel-heading small{font-size:11px;letter-spacing:2px;color:#fbbf24;font-weight:800}
+.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.12;margin:22px 0 15px;font-weight:900;letter-spacing:-2px}
+.hero h1 span{color:#fbbf24}
+.hero p{color:#aab5c9;font-size:17px;margin:0 auto 30px;max-width:560px}
+.category-section,.memes-section{max-width:1160px;margin:0 auto;padding:28px 24px 55px}
+.section-title{display:flex;align-items:end;justify-content:space-between;margin-bottom:22px}
+.section-title h2,.panel-heading h2{font-size:28px;margin:7px 0 0}
+.category-list{display:flex;gap:10px;flex-wrap:wrap}
+.category-list button{border:1px solid #34415b;background:#151f33;color:#d7deea;padding:10px 17px;border-radius:30px;cursor:pointer}
+.category-list button.active{background:#fbbf24;color:#171717;border-color:#fbbf24;font-weight:800}
+.section-title>span{color:#93a2ba;font-size:13px}
+.meme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.meme-card{background:#151f33;border:1px solid #263149;border-radius:16px;overflow:hidden}
+.meme-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#202b40}
+.meme-info{padding:16px}.meme-info>span{color:#fbbf24;font-size:11px;font-weight:800}
+.meme-info h3{font-size:18px;margin:8px 0}.meme-info p{color:#aab5c9;font-size:14px}
+.meme-actions{display:flex;gap:10px;margin-top:16px}.meme-actions button,.meme-actions a{border:1px solid #3a4963;background:#1c2940;color:white;border-radius:8px;padding:9px 13px;font-size:13px;cursor:pointer}
+.empty{text-align:center;color:#aab5c9;padding:65px 15px}.empty>div{font-size:44px}.empty h3{color:white}
+.admin-panel{max-width:650px;margin:20px auto 45px;padding:25px;background:#151f33;border:1px solid #35435e;border-radius:18px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.close-btn{background:transparent;color:white;border:0;font-size:22px;cursor:pointer}
+.admin-panel form{display:grid;gap:10px}.admin-panel label{font-size:13px;color:#dce4f2;font-weight:700;margin-top:7px}
+.admin-panel input,.admin-panel textarea,.admin-panel select{width:100%;padding:12px;border-radius:9px;border:1px solid #394863;background:#0d1628;color:white}
+.admin-panel textarea{min-height:80px;resize:vertical}.upload-btn{margin-top:12px}.status{color:#fbbf24;font-size:14px}
+footer{text-align:center;border-top:1px solid #263149;padding:38px 20px;color:#98a6bc}footer p{margin:8px}footer small{font-size:12px}
+@media(max-width:760px){nav{display:none}.topbar{height:64px;padding:0 16px}.hero{padding:75px 18px 65px}.hero p{font-size:15px}.category-section,.memes-section{padding:25px 16px 40px}.meme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.meme-info{padding:12px}.meme-info h3{font-size:15px}.admin-panel{margin:15px;padding:18px}}
+@media(max-width:430px){.meme-grid{grid-template-columns:1fr}.admin-btn{padding:10px 12px;font-size:12px}.hero h1{letter-spacing:-1px}}
