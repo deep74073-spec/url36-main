@@ -5,6 +5,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import crypto from 'node:crypto';
 import path from 'node:path';
+import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 
@@ -13,6 +14,7 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DIST = path.join(__dirname, '../dist');
 
 const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'ADMIN_ACCESS_CODE'];
 const missing = required.filter(key => !process.env[key]);
@@ -28,6 +30,7 @@ const supabase = createClient(
 );
 
 const BUCKET = process.env.SUPABASE_BUCKET || 'memes';
+const SITE_URL = 'https://url36.com';
 
 app.use(helmet({ contentSecurityPolicy: false }));
 
@@ -90,7 +93,26 @@ function splitList(value) {
   )];
 }
 
-app.get('/api/health', (req, res) => res.json({ ok: true }));
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function makeDescription(meme) {
+  return String(
+    meme.caption ||
+    `${meme.title} - URL36 पर मजेदार Hindi Memes और Animal Comedy देखें।`
+  ).slice(0, 160);
+}
+
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true });
+});
 
 app.get('/api/memes', async (req, res) => {
   const { data, error } = await supabase
@@ -106,6 +128,157 @@ app.get('/api/memes', async (req, res) => {
   res.json(data || []);
 });
 
+/* Google sitemap: automatically includes uploaded memes */
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('memes')
+      .select('slug,id,created_at')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    const urls = [
+      `<url><loc>${SITE_URL}/</loc></url>`,
+      ...(data || []).map(meme => {
+        const slug = meme.slug || meme.id;
+        const lastmod = meme.created_at
+          ? `<lastmod>${new Date(meme.created_at).toISOString()}</lastmod>`
+          : '';
+
+        return `<url><loc>${SITE_URL}/meme/${encodeURIComponent(slug)}</loc>${lastmod}</url>`;
+      })
+    ];
+
+    res.type('application/xml');
+    res.set('Cache-Control', 'public, max-age=300');
+    res.send(
+      '<?xml version="1.0" encoding="UTF-8"?>' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+      urls.join('') +
+      '</urlset>'
+    );
+  } catch (error) {
+    console.error('Sitemap error:', error.message);
+    res.status(500).type('text').send('Sitemap temporarily unavailable');
+  }
+});
+
+/* Search engine crawler instructions */
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain');
+  res.send(
+    'User-agent: *\n' +
+    'Allow: /\n' +
+    'Disallow: /api/\n' +
+    'Sitemap: https://url36.com/sitemap.xml\n'
+  );
+});
+
+/* Server-rendered HTML for every individual meme */
+app.get('/meme/:slug', async (req, res, next) => {
+  try {
+    const slug = req.params.slug;
+
+    let { data: meme, error } = await supabase
+      .from('memes')
+      .select('id,title,caption,image_url,slug,keywords,tags,created_at')
+      .eq('slug', slug)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    // Older memes may not have a slug.
+    if (!meme && /^\d+$/.test(slug)) {
+      const result = await supabase
+        .from('memes')
+        .select('id,title,caption,image_url,slug,keywords,tags,created_at')
+        .eq('id', Number(slug))
+        .maybeSingle();
+
+      if (result.error) throw result.error;
+      meme = result.data;
+    }
+
+    if (!meme) {
+      return res.status(404).send(
+        '<!doctype html><html lang="hi"><head><meta charset="UTF-8">' +
+        '<title>Meme नहीं मिला | URL36</title></head>' +
+        '<body><h1>यह Meme नहीं मिला</h1><a href="/">URL36 Home</a></body></html>'
+      );
+    }
+
+    const title = `${meme.title} | Funny Hindi Meme | URL36`;
+    const description = makeDescription(meme);
+    const url = `${SITE_URL}/meme/${encodeURIComponent(meme.slug || meme.id)}`;
+    const image = meme.image_url || '';
+    const safeTitle = escapeHtml(title);
+    const safeDescription = escapeHtml(description);
+    const safeUrl = escapeHtml(url);
+    const safeImage = escapeHtml(image);
+    const safeMemeTitle = escapeHtml(meme.title);
+    const safeCaption = escapeHtml(meme.caption || description);
+
+    const structuredData = {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: title,
+      description,
+      url,
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        contentUrl: image
+      }
+    };
+
+    const template = await fs.readFile(path.join(DIST, 'index.html'), 'utf8');
+
+    const seoHead = `
+      <title>${safeTitle}</title>
+      <meta name="description" content="${safeDescription}">
+      <meta name="robots" content="index, follow, max-image-preview:large">
+      <link rel="canonical" href="${safeUrl}">
+      <meta property="og:type" content="website">
+      <meta property="og:title" content="${safeTitle}">
+      <meta property="og:description" content="${safeDescription}">
+      <meta property="og:url" content="${safeUrl}">
+      <meta property="og:image" content="${safeImage}">
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:title" content="${safeTitle}">
+      <meta name="twitter:description" content="${safeDescription}">
+      <meta name="twitter:image" content="${safeImage}">
+      <script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
+    `;
+
+    const html = template
+      .replace(/<title>[\s\S]*?<\/title>/i, '')
+      .replace(/<meta name="description"[^>]*>/i, '')
+      .replace(/<link rel="canonical"[^>]*>/i, '')
+      .replace(/<meta property="og:[^"]+"[^>]*>/gi, '')
+      .replace(/<meta name="twitter:[^"]+"[^>]*>/gi, '')
+      .replace('</head>', `${seoHead}</head>`)
+      .replace(
+        '<div id="root"></div>',
+        `<div id="root">
+          <main>
+            <article>
+              <h1>${safeMemeTitle}</h1>
+              <p>${safeCaption}</p>
+              <img src="${safeImage}" alt="${safeMemeTitle}" style="max-width:100%;height:auto">
+              <p><a href="/">और Memes देखें - URL36</a></p>
+            </article>
+          </main>
+        </div>`
+      );
+
+    res.set('Cache-Control', 'public, max-age=60');
+    res.status(200).type('html').send(html);
+  } catch (error) {
+    console.error('Meme SEO page error:', error.message);
+    next(error);
+  }
+});
+
 app.post(
   '/api/admin/memes',
   checkAdmin,
@@ -118,12 +291,20 @@ app.post(
 
       const originalName = path.parse(req.file.originalname).name;
       const title = String(req.body.title || originalName || 'New Meme').trim();
-      const caption = `😂 ${title} - मजेदार हिंदी Meme और हँसी का तड़का!`;
+
+      const caption = String(
+        req.body.caption || `😂 ${title} - मजेदार हिंदी Meme और हँसी का तड़का!`
+      ).trim();
+
       const autoKeywords = splitList(
         `${title},${caption}`.replace(/[.!?।😂-]/g, ',')
       );
-      const allKeywords = [...new Set(autoKeywords)].slice(0, 50);
-      const tags = [...new Set(allKeywords)].slice(0, 20);
+
+      const allKeywords = [
+        ...new Set([...autoKeywords, ...splitList(req.body.keywords)])
+      ].slice(0, 50);
+
+      const tags = splitList(req.body.tags).slice(0, 20);
 
       const ext = {
         'image/jpeg': 'jpg',
@@ -171,7 +352,9 @@ app.post(
       res.status(201).json(data);
     } catch (error) {
       console.error('Meme upload error:', error.message);
-      res.status(500).json({ error: 'Upload नहीं हो पाया। Server settings जाँचें।' });
+      res.status(500).json({
+        error: 'Upload नहीं हो पाया। Server settings जाँचें।'
+      });
     }
   }
 );
@@ -203,10 +386,10 @@ app.delete('/api/admin/memes/:id', checkAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
-app.use(express.static(path.join(__dirname, '../dist')));
+app.use(express.static(DIST));
 
 app.get('/{*splat}', (req, res) => {
-  res.sendFile(path.join(__dirname, '../dist/index.html'));
+  res.sendFile(path.join(DIST, 'index.html'));
 });
 
 app.use((err, req, res, next) => {

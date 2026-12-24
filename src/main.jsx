@@ -4,7 +4,151 @@ import './style.css';
 
 const API = 'https://url36-api.onrender.com';
 
-function App() {
+function setSEO(title, description, image, url) {
+  document.title = title;
+
+  const setMeta = (selector, attribute, value) => {
+    let element = document.querySelector(selector);
+    if (!element) {
+      element = document.createElement('meta');
+      const [key, name] = attribute;
+      element.setAttribute(key, name);
+      document.head.appendChild(element);
+    }
+    element.setAttribute('content', value);
+  };
+
+  setMeta('meta[name="description"]', ['name', 'description'], description);
+  setMeta('meta[property="og:title"]', ['property', 'og:title'], title);
+  setMeta('meta[property="og:description"]', ['property', 'og:description'], description);
+  setMeta('meta[property="og:image"]', ['property', 'og:image'], image || '');
+  setMeta('meta[property="og:url"]', ['property', 'og:url'], url);
+  setMeta('meta[name="twitter:card"]', ['name', 'twitter:card'], 'summary_large_image');
+  setMeta('meta[name="twitter:title"]', ['name', 'twitter:title'], title);
+  setMeta('meta[name="twitter:description"]', ['name', 'twitter:description'], description);
+  setMeta('meta[name="twitter:image"]', ['name', 'twitter:image'], image || '');
+
+  let canonical = document.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    document.head.appendChild(canonical);
+  }
+  canonical.href = url;
+}
+
+function MemeDetail({ slug }) {
+  const [meme, setMeme] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState('');
+
+  React.useEffect(() => {
+    let active = true;
+
+    async function loadMeme() {
+      try {
+        const response = await fetch(`${API}/api/memes`);
+        if (!response.ok) throw new Error('Meme load नहीं हो पाया।');
+
+        const memes = await response.json();
+        const found = memes.find(
+          item => String(item.slug || item.id) === slug
+        );
+
+        if (!found) throw new Error('यह Meme नहीं मिला।');
+        if (active) setMeme(found);
+      } catch (err) {
+        if (active) setError(err.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadMeme();
+    return () => { active = false; };
+  }, [slug]);
+
+  React.useEffect(() => {
+    if (!meme) return;
+
+    const description = meme.caption ||
+      `${meme.title} - URL36 पर मजेदार Hindi Memes और Animal Comedy देखें।`;
+    const url = `${location.origin}/meme/${encodeURIComponent(meme.slug || meme.id)}`;
+
+    setSEO(
+      `${meme.title} | Funny Hindi Meme | URL36`,
+      description.slice(0, 160),
+      meme.image_url,
+      url
+    );
+  }, [meme]);
+
+  async function share() {
+    const url = location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: meme.title,
+          text: meme.caption || meme.title,
+          url
+        });
+      } catch {}
+    } else {
+      await navigator.clipboard.writeText(url);
+      alert('Meme link copy हो गया!');
+    }
+  }
+
+  if (loading) return <p className="empty">Meme लोड हो रहा है...</p>;
+
+  if (error || !meme) {
+    return (
+      <main className="meme-detail">
+        <h1>{error || 'Meme नहीं मिला'}</h1>
+        <a className="primary-btn" href="/">होम पेज पर जाएँ</a>
+      </main>
+    );
+  }
+
+  return (
+    <div>
+      <header className="topbar">
+        <a className="brand" href="/">URL<span>36</span></a>
+        <a href="/">← सभी Memes</a>
+      </header>
+
+      <main className="meme-detail">
+        <article>
+          <small>URL36 MEMES</small>
+          <h1>{meme.title}</h1>
+          <p>{meme.caption}</p>
+          <img
+            className="detail-image"
+            src={meme.image_url}
+            alt={meme.title}
+          />
+          <div className="meme-actions">
+            <button onClick={share}>↗ Share Meme</button>
+            <a href={meme.image_url} download target="_blank" rel="noreferrer">
+              ↓ Download
+            </a>
+          </div>
+          <p className="detail-description">
+            URL36 पर और मजेदार Hindi Memes, Funny Jokes और Animal Comedy देखें।
+          </p>
+          <a className="primary-btn" href="/">और Memes देखें</a>
+        </article>
+      </main>
+
+      <footer>
+        <a className="brand" href="/">URL<span>36</span></a>
+        <p>Memes बांटो, हँसी फैलाओ ❤️</p>
+      </footer>
+    </div>
+  );
+}
+
+function HomePage() {
   const [memes, setMemes] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = React.useState('');
@@ -17,6 +161,15 @@ function App() {
   const [file, setFile] = React.useState(null);
   const [message, setMessage] = React.useState('');
   const [selectedMeme, setSelectedMeme] = React.useState(null);
+
+  React.useEffect(() => {
+    setSEO(
+      'URL36 Memes – Funny Hindi Memes, Sheru Memes & Animal Comedy',
+      'Enjoy funny Hindi memes, Sheru Bhai memes, Golden Sheru comedy, entertaining animal stories and viral jokes on URL36.',
+      '',
+      `${location.origin}/`
+    );
+  }, []);
 
   async function loadMemes() {
     try {
@@ -34,7 +187,8 @@ function App() {
 
   const visibleMemes = memes.filter(m => {
     const text = [
-      m.title, m.caption,
+      m.title,
+      m.caption,
       ...(m.keywords || []),
       ...(m.tags || [])
     ].join(' ').toLowerCase();
@@ -55,6 +209,9 @@ function App() {
     const form = new FormData();
     form.append('image', file);
     form.append('title', title);
+    form.append('caption', caption);
+    form.append('keywords', keywords);
+    form.append('tags', tags);
 
     try {
       const response = await fetch(`${API}/api/admin/memes`, {
@@ -139,6 +296,27 @@ function App() {
                 required
               />
 
+              <label>Meme Caption (Optional)</label>
+              <textarea
+                value={caption}
+                onChange={e => setCaption(e.target.value)}
+                placeholder="इस Meme के बारे में छोटा विवरण"
+              />
+
+              <label>Keywords (Comma से अलग करें)</label>
+              <input
+                value={keywords}
+                onChange={e => setKeywords(e.target.value)}
+                placeholder="Hindi funny meme, दोस्ती, comedy"
+              />
+
+              <label>Tags (Comma से अलग करें)</label>
+              <input
+                value={tags}
+                onChange={e => setTags(e.target.value)}
+                placeholder="Hindi, Funny, Animal"
+              />
+
               <label>Meme Image</label>
               <input
                 id="meme-file"
@@ -183,13 +361,19 @@ function App() {
             <div className="meme-grid">
               {visibleMemes.map(m => (
                 <article className="meme-card" key={m.id}>
-                  <button className="meme-image-btn" type="button"
+                  <button
+                    className="meme-image-btn"
+                    type="button"
                     onClick={() => setSelectedMeme(m)}
-                    aria-label={`पूरी फोटो देखें: ${m.title}`}>
+                    aria-label={`पूरी फोटो देखें: ${m.title}`}
+                  >
                     <img src={m.image_url} alt={m.title} loading="lazy" />
                   </button>
+
                   <div className="meme-info">
-                    <h3>{m.title}</h3>
+                    <h3>
+                      <a href={`/meme/${m.slug || m.id}`}>{m.title}</a>
+                    </h3>
                     <p>{m.caption}</p>
                     <div className="meme-actions">
                       <button onClick={() => shareMeme(m)}>↗ Share</button>
@@ -203,17 +387,23 @@ function App() {
             </div>
           )}
         </section>
-  
-      {selectedMeme && (
-        <div className="image-lightbox" onClick={() => setSelectedMeme(null)}>
-          <button className="lightbox-close" type="button"
-            onClick={() => setSelectedMeme(null)}>✕</button>
-          <img src={selectedMeme.image_url} alt={selectedMeme.title}
-            onClick={e => e.stopPropagation()} />
-          <p>{selectedMeme.title}</p>
-        </div>
-      )}
-    </main>
+
+        {selectedMeme && (
+          <div className="image-lightbox" onClick={() => setSelectedMeme(null)}>
+            <button
+              className="lightbox-close"
+              type="button"
+              onClick={() => setSelectedMeme(null)}
+            >✕</button>
+            <img
+              src={selectedMeme.image_url}
+              alt={selectedMeme.title}
+              onClick={e => e.stopPropagation()}
+            />
+            <p>{selectedMeme.title}</p>
+          </div>
+        )}
+      </main>
 
       <footer>
         <a className="brand" href="/">URL<span>36</span></a>
@@ -227,6 +417,16 @@ function App() {
       </footer>
     </div>
   );
+}
+
+function App() {
+  const match = location.pathname.match(/^\/meme\/([^/]+)\/?$/);
+
+  if (match) {
+    return <MemeDetail slug={decodeURIComponent(match[1])} />;
+  }
+
+  return <HomePage />;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

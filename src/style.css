@@ -45,3 +45,46 @@ footer{text-align:center;border-top:1px solid #263149;padding:38px 20px;color:#9
 .image-lightbox p{color:white;text-align:center;margin:12px 0 0;font-weight:700}
 .lightbox-close{position:absolute;top:14px;right:18px;border:0;border-radius:50%;width:42px;height:42px;background:#263149;color:white;font-size:24px;cursor:pointer}
 @media(max-width:430px){.meme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.meme-detail{
+  max-width:900px;
+  min-height:70vh;
+  margin:35px auto;
+  padding:25px 20px 55px;
+}
+.meme-detail article{
+  background:#151f33;
+  border:1px solid #263149;
+  border-radius:16px;
+  padding:24px;
+}
+.meme-detail small{
+  color:#fbbf24;
+  font-weight:800;
+  letter-spacing:2px;
+}
+.meme-detail h1{
+  font-size:clamp(26px,5vw,42px);
+  line-height:1.2;
+  margin:15px 0;
+}
+.meme-detail p{
+  color:#cbd5e1;
+  line-height:1.7;
+}
+.detail-image{
+  display:block;
+  width:100%;
+  max-height:750px;
+  object-fit:contain;
+  margin:20px auto;
+  border-radius:12px;
+  background:#080d19;
+}
+.detail-description{
+  margin:25px 0;
+}
+@media(max-width:600px){
+  .meme-detail{padding:18px 12px 40px}
+  .meme-detail article{padding:16px}
+}
