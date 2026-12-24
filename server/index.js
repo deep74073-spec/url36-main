@@ -103,11 +103,49 @@ function escapeHtml(value = '') {
   })[char]);
 }
 
+function cleanSeoText(value = '') {
+  return String(value)
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/^\s*\d{8,}\s*[-–:|]?\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isUsefulSeoText(value) {
+  const text = cleanSeoText(value);
+  return Boolean(
+    text &&
+    !/^\d{8,}$/.test(text) &&
+    !/मजेदार हिंदी Meme और हँसी का तड़का/i.test(text)
+  );
+}
+
+function makeSeoTitle(meme) {
+  const candidates = [
+    meme.caption,
+    meme.title,
+    ...(Array.isArray(meme.keywords) ? meme.keywords : []),
+    ...(Array.isArray(meme.tags) ? meme.tags : [])
+  ];
+
+  const useful = candidates.find(isUsefulSeoText);
+  return useful ? cleanSeoText(useful).slice(0, 90) : 'Funny Hindi Animal Meme';
+}
+
 function makeDescription(meme) {
-  return String(
-    meme.caption ||
-    `${meme.title} - URL36 पर मजेदार Hindi Memes और Animal Comedy देखें।`
-  ).slice(0, 160);
+  const candidates = [
+    meme.caption,
+    meme.title,
+    ...(Array.isArray(meme.keywords) ? meme.keywords : []),
+    ...(Array.isArray(meme.tags) ? meme.tags : [])
+  ];
+
+  const useful = candidates.find(isUsefulSeoText);
+  const detail = useful
+    ? cleanSeoText(useful)
+    : 'मजेदार हिंदी Animal Memes और Funny Comedy का आनंद लें';
+
+  return `${detail} | URL36 पर और मजेदार Memes देखें।`.slice(0, 160);
 }
 
 app.get('/api/health', (req, res) => {
@@ -208,7 +246,8 @@ app.get('/meme/:slug', async (req, res, next) => {
       );
     }
 
-    const title = `${meme.title} | Funny Hindi Meme | URL36`;
+    const seoMemeTitle = makeSeoTitle(meme);
+    const title = `${seoMemeTitle} | Funny Hindi Meme | URL36`;
     const description = makeDescription(meme);
     const url = `${SITE_URL}/meme/${encodeURIComponent(meme.slug || meme.id)}`;
     const image = meme.image_url || '';
@@ -216,8 +255,8 @@ app.get('/meme/:slug', async (req, res, next) => {
     const safeDescription = escapeHtml(description);
     const safeUrl = escapeHtml(url);
     const safeImage = escapeHtml(image);
-    const safeMemeTitle = escapeHtml(meme.title);
-    const safeCaption = escapeHtml(meme.caption || description);
+    const safeMemeTitle = escapeHtml(seoMemeTitle);
+    const safeCaption = escapeHtml(description);
 
     const structuredData = {
       '@context': 'https://schema.org',
