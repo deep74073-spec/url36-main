@@ -16,6 +16,7 @@ function App() {
   const [tags, setTags] = React.useState('');
   const [file, setFile] = React.useState(null);
   const [message, setMessage] = React.useState('');
+  const [selectedMeme, setSelectedMeme] = React.useState(null);
 
   async function loadMemes() {
     try {
@@ -182,7 +183,11 @@ function App() {
             <div className="meme-grid">
               {visibleMemes.map(m => (
                 <article className="meme-card" key={m.id}>
-                  <img src={m.image_url} alt={m.title} loading="lazy" />
+                  <button className="meme-image-btn" type="button"
+                    onClick={() => setSelectedMeme(m)}
+                    aria-label={`पूरी फोटो देखें: ${m.title}`}>
+                    <img src={m.image_url} alt={m.title} loading="lazy" />
+                  </button>
                   <div className="meme-info">
                     <h3>{m.title}</h3>
                     <p>{m.caption}</p>
@@ -198,7 +203,17 @@ function App() {
             </div>
           )}
         </section>
-      </main>
+  
+      {selectedMeme && (
+        <div className="image-lightbox" onClick={() => setSelectedMeme(null)}>
+          <button className="lightbox-close" type="button"
+            onClick={() => setSelectedMeme(null)}>✕</button>
+          <img src={selectedMeme.image_url} alt={selectedMeme.title}
+            onClick={e => e.stopPropagation()} />
+          <p>{selectedMeme.title}</p>
+        </div>
+      )}
+    </main>
 
       <footer>
         <a className="brand" href="/">URL<span>36</span></a>
