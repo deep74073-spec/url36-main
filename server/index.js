@@ -323,6 +323,7 @@ app.post(
   checkAdmin,
   upload.single('image'),
   async (req, res) => {
+    let uploadPhase = 'validate image';
     try {
       if (!req.file) {
         return res.status(400).json({ error: 'Meme image जरूरी है।' });
@@ -354,6 +355,7 @@ app.post(
 
       const filePath = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
 
+      uploadPhase = 'Supabase Storage upload';
       const { error: storageError } = await supabase.storage
         .from(BUCKET)
         .upload(filePath, req.file.buffer, {
@@ -369,6 +371,7 @@ app.post(
 
       const slug = `${makeSlug(title)}-${Date.now().toString(36)}`;
 
+      uploadPhase = 'Supabase Database insert';
       const { data, error } = await supabase
         .from('memes')
         .insert({
@@ -390,7 +393,15 @@ app.post(
 
       res.status(201).json(data);
     } catch (error) {
-      console.error('Meme upload error:', error.message);
+      console.error('Meme upload error phase:', uploadPhase);
+      console.error('Meme upload error details:', {
+        name: error.name,
+        message: error.message,
+        status: error.status,
+        code: error.code,
+        details: error.details,
+        hint: error.hint
+      });
       res.status(500).json({
         error: 'Upload नहीं हो पाया। Server settings जाँचें।'
       });
