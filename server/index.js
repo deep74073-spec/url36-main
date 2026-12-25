@@ -372,17 +372,29 @@ app.post(
       const slug = `${makeSlug(title)}-${Date.now().toString(36)}`;
 
       uploadPhase = 'Supabase Database insert';
+
+      const memeRecord = {
+        title,
+        caption,
+        image_url: publicData.publicUrl,
+        storage_path: filePath,
+        slug,
+        keywords: allKeywords,
+        tags
+      };
+
+      console.log('Meme insert payload check:', {
+        isObject: typeof memeRecord === 'object',
+        jsonValid: Boolean(JSON.parse(JSON.stringify(memeRecord))),
+        fields: Object.keys(memeRecord),
+        titleLength: title.length,
+        keywordsCount: allKeywords.length,
+        tagsCount: tags.length
+      });
+
       const { data, error } = await supabase
         .from('memes')
-        .insert({
-          title,
-          caption,
-          image_url: publicData.publicUrl,
-          storage_path: filePath,
-          slug,
-          keywords: allKeywords,
-          tags
-        })
+        .insert(memeRecord)
         .select()
         .single();
 
